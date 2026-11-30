@@ -1,0 +1,23 @@
+{
+  "name": "ascend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ascend: a mobile-first PWA for goals, habits, life-wheel assessments and learning",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3"
+  }
+}
