@@ -1,0 +1,30 @@
+# Build context of apps/api/Dockerfile, which is the repository root.
+# Allowlist: everything is ignored unless re-included below. That keeps secrets (.env) and the other
+# workspaces out of the image, and keeps the CDK asset hash stable when unrelated files change.
+*
+
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!apps/api
+!packages/domain
+!infra/docker
+
+# Manifests of the workspaces that are not built: npm needs them to match the lockfile.
+!apps/web/package.json
+!packages/contracts/package.json
+!infra/package.json
+
+# Never from the host, even inside the folders above.
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.data
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/*.log
+**/*.test.ts
+**/*.spec.ts
+apps/api/test
