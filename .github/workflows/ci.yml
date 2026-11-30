@@ -74,6 +74,55 @@ jobs:
       # Fails when the initial JavaScript exceeds 200 KB gzip (docs/02-architecture.md).
       - run: npm run size -w @ascend/web
 
+  web-e2e:
+    name: Browser e2e, accessibility and Lighthouse
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ascend
+        ports:
+          - 5450:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ascend"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      # The magic-link specs read the sign-in e-mail from Mailpit's HTTP API, as docker-compose.yml exposes it.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1045:1025
+          - 8045:8025
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      # One boot of the stack for the three projects (apps/web/playwright.config.ts): the phone suite
+      # (390x844) with the axe pass on every screen, the desktop subset, and Lighthouse against the
+      # budgets of apps/web/e2e/lighthouse.budgets.json. The suite migrates its own database
+      # (ascend_test_web), builds the web and starts the API and a local edge on free ports.
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: web-e2e-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+
   infra:
     name: CDK synth
     runs-on: ubuntu-24.04
