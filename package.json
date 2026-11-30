@@ -14,6 +14,11 @@
   "scripts": {
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "migrate": "npm run migrate -w @ascend/api",
+    "api": "npm run dev -w @ascend/api",
+    "api:sync": "npm run sync -w @ascend/contracts",
+    "check": "npm run typecheck --workspaces --if-present && npm run lint --workspaces --if-present && npm run test --workspaces --if-present",
+    "e2e:api": "npm run e2e -w @ascend/api",
     "format": "prettier --write ."
   },
   "devDependencies": {
