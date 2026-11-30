@@ -32,6 +32,8 @@ export type ProblemCode =
   | 'habit_kind_locked'
   | 'habit_system_locked'
   | 'habit_archived'
+  | 'catalog_unavailable'
+  | 'feed_unavailable'
   | 'life_area_minimum'
   | 'life_area_limit'
   | 'life_area_archived'

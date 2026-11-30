@@ -3880,6 +3880,692 @@
         "tags": ["insights"]
       }
     },
+    "/api/v1/podcasts/genres": {
+      "get": {
+        "operationId": "listPodcastTopics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastTopic"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The curated topics of the Learn tab",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/search": {
+      "get": {
+        "description": "Reads the Apple Podcasts directory (answers are cached) and stores what it finds in the shared catalog. `503 catalog_unavailable` when the directory does not answer.",
+        "operationId": "searchPodcasts",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Words to look for; at least 2 characters",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "genre",
+            "required": false,
+            "in": "query",
+            "description": "A topic. Alone it lists the most listened shows of the topic; with `q` it filters the search",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "self-improvement",
+                "health-fitness",
+                "mental-health",
+                "business",
+                "entrepreneurship",
+                "investing",
+                "education",
+                "science",
+                "technology",
+                "relationships",
+                "philosophy",
+                "spirituality"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastShow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Find shows by words, by topic, or both",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/shows/{id}": {
+      "get": {
+        "description": "The first page refreshes the episodes from the feed of the show when they are older than three hours. `502 feed_unavailable` when the feed cannot be read and nothing was ever stored.",
+        "operationId": "getPodcastShow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PodcastShowPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "A show and one page of its episodes, newest first",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/follows": {
+      "get": {
+        "operationId": "listPodcastFollows",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastShow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The shows the user follows, latest first",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/follows/{showId}": {
+      "put": {
+        "operationId": "followPodcast",
+        "parameters": [
+          {
+            "name": "showId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PodcastShow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Follow a show",
+        "tags": ["learn"]
+      },
+      "delete": {
+        "operationId": "unfollowPodcast",
+        "parameters": [
+          {
+            "name": "showId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Stop following a show",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/queue": {
+      "get": {
+        "operationId": "getPodcastQueue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastEpisode"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The queue, in playing order",
+        "tags": ["learn"]
+      },
+      "put": {
+        "operationId": "putPodcastQueue",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastEpisode"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Replace the queue with this ordered list of episodes",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/progress/{episodeId}": {
+      "put": {
+        "description": "The listened seconds are added to the day; past the target of the `learn` habit the habit is done and its XP is awarded, once per day.",
+        "operationId": "putListeningProgress",
+        "parameters": [
+          {
+            "name": "episodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListeningProgressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeningProgress"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Save where the user is in an episode and how long they just listened",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/podcasts/continue": {
+      "get": {
+        "operationId": "continueListening",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PodcastEpisode"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Episodes started and not finished, the latest first",
+        "tags": ["learn"]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "getHealth",
@@ -6678,6 +7364,340 @@
           }
         },
         "required": ["habit", "days", "from", "to", "streak", "completion", "history", "weekdays", "values"]
+      },
+      "PodcastTopic": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "self-improvement",
+              "health-fitness",
+              "mental-health",
+              "business",
+              "entrepreneurship",
+              "investing",
+              "education",
+              "science",
+              "technology",
+              "relationships",
+              "philosophy",
+              "spirituality"
+            ],
+            "description": "Stable key; the web translates by it"
+          },
+          "name": {
+            "type": "string",
+            "description": "English name",
+            "example": "Self-improvement"
+          }
+        },
+        "required": ["key", "name"]
+      },
+      "PodcastShow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itunesId": {
+            "type": "number",
+            "description": "Id of the show in the Apple Podcasts directory",
+            "example": 1430315931
+          },
+          "title": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string",
+            "description": "Empty when the directory names nobody"
+          },
+          "artworkUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Square cover, served by the directory"
+          },
+          "topics": {
+            "type": "array",
+            "description": "Curated topics the show belongs to",
+            "items": {
+              "type": "string",
+              "enum": [
+                "self-improvement",
+                "health-fitness",
+                "mental-health",
+                "business",
+                "entrepreneurship",
+                "investing",
+                "education",
+                "science",
+                "technology",
+                "relationships",
+                "philosophy",
+                "spirituality"
+              ]
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "Plain text; empty until the feed of the show has been read once"
+          },
+          "followed": {
+            "type": "boolean",
+            "description": "The signed-in user follows the show"
+          }
+        },
+        "required": ["id", "itunesId", "title", "author", "artworkUrl", "topics", "description", "followed"]
+      },
+      "EpisodeProgress": {
+        "type": "object",
+        "properties": {
+          "positionSeconds": {
+            "type": "number",
+            "example": 734
+          },
+          "durationSeconds": {
+            "type": "number",
+            "description": "Duration the player measured; 0 while unknown",
+            "example": 2710
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Listened to the end, or close enough to it"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["positionSeconds", "durationSeconds", "completed", "updatedAt"]
+      },
+      "PodcastEpisode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "showId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "showTitle": {
+            "type": "string"
+          },
+          "showArtworkUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "Show notes as plain text, at most 2000 characters"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "As the feed states it; null when it does not"
+          },
+          "audioUrl": {
+            "type": "string",
+            "description": "The publisher's own URL: the audio is never proxied or stored"
+          },
+          "artworkUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cover of the episode when it has its own"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "Null when never played",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EpisodeProgress"
+              }
+            ]
+          },
+          "queued": {
+            "type": "boolean",
+            "description": "The episode is in the queue of the signed-in user"
+          }
+        },
+        "required": [
+          "id",
+          "showId",
+          "showTitle",
+          "showArtworkUrl",
+          "title",
+          "description",
+          "publishedAt",
+          "durationSeconds",
+          "audioUrl",
+          "artworkUrl",
+          "progress",
+          "queued"
+        ]
+      },
+      "PodcastShowPage": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "$ref": "#/components/schemas/PodcastShow"
+          },
+          "episodes": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PodcastEpisode"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass it back as `cursor` for the next page"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "The feed could not be read just now: these are the episodes of the last successful read"
+          }
+        },
+        "required": ["show", "episodes", "nextCursor", "stale"]
+      },
+      "QueueInput": {
+        "type": "object",
+        "properties": {
+          "episodeIds": {
+            "maxItems": 100,
+            "description": "The whole queue, in the order it should play. An empty list clears it",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["episodeIds"]
+      },
+      "ListeningProgressInput": {
+        "type": "object",
+        "properties": {
+          "positionSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Where the playhead is"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Duration the player measured; 0 while it is unknown"
+          },
+          "listenedSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600,
+            "description": "Seconds actually played since the previous report (wall clock, not playhead): it is added to the day. Send an `Idempotency-Key` so a retry does not count twice"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30",
+            "description": "The user's day the listening belongs to"
+          }
+        },
+        "required": ["positionSeconds", "durationSeconds", "listenedSeconds", "day"]
+      },
+      "LearnHabitUpdate": {
+        "type": "object",
+        "properties": {
+          "habitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minutes": {
+            "type": "number",
+            "description": "Minutes in the log of the day",
+            "example": 15
+          },
+          "targetMinutes": {
+            "type": "number",
+            "description": "Minutes that make the habit done",
+            "example": 15
+          },
+          "done": {
+            "type": "boolean",
+            "description": "The habit is done on this day"
+          },
+          "justCompleted": {
+            "type": "boolean",
+            "description": "This report is the one that completed it"
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for the habit on this day",
+            "example": 15
+          }
+        },
+        "required": ["habitId", "minutes", "targetMinutes", "done", "justCompleted", "xpAwarded"]
+      },
+      "ListeningProgress": {
+        "type": "object",
+        "properties": {
+          "episodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "positionSeconds": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "The episode is finished; it also left the queue"
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "daySeconds": {
+            "type": "number",
+            "description": "Seconds listened on that day, this report included",
+            "example": 912
+          },
+          "learnHabit": {
+            "nullable": true,
+            "description": "Present when this report moved the `learn` habit (a new whole minute of the day). Null otherwise, and when the habit is archived",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnHabitUpdate"
+              }
+            ]
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "episodeId",
+          "positionSeconds",
+          "durationSeconds",
+          "completed",
+          "day",
+          "daySeconds",
+          "learnHabit",
+          "progress"
+        ]
       },
       "Health": {
         "type": "object",
