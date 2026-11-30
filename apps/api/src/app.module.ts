@@ -12,7 +12,9 @@ import { HabitsModule } from './modules/habits/habits.module';
 import { HealthModule } from './modules/health/health.module';
 import { InsightsModule } from './modules/insights/insights.module';
 import { LifeModule } from './modules/life/life.module';
+import { MorningModule } from './modules/morning/morning.module';
 import { TodayModule } from './modules/today/today.module';
+import { VisionModule } from './modules/vision/vision.module';
 import { XpModule } from './modules/xp/xp.module';
 import { IdempotencyInterceptor } from './pipeline/idempotency.interceptor';
 import { ProblemFilter } from './pipeline/problem.filter';
@@ -32,6 +34,8 @@ import { TransactionInterceptor } from './pipeline/transaction.interceptor';
     LifeModule,
     GoalsModule,
     TodayModule,
+    MorningModule,
+    VisionModule,
     InsightsModule,
     DemoModule,
     HealthModule,
