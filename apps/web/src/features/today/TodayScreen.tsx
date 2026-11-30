@@ -10,6 +10,7 @@ import { useCurrentDay } from '@/lib/day';
 import { errorMessage } from '@/lib/errors';
 import { Button, EmptyState, Icon, Skeleton } from '@/ui';
 import { DayHero } from './components/DayHero';
+import { TaskList } from './components/TaskList';
 
 export function TodayScreen() {
   const { t } = useTranslation();
@@ -111,6 +112,13 @@ export function TodayScreen() {
             ) : null}
           </div>
         ) : null}
+      </section>
+
+      <section aria-labelledby="today-tasks">
+        <h2 id="today-tasks" className="eyebrow mb-2 px-1">
+          {t('today:sections.tasks')}
+        </h2>
+        <TaskList tasks={data.tasks} />
       </section>
     </div>
   );

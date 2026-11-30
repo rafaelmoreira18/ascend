@@ -7,6 +7,7 @@ import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DemoModule } from './modules/demo/demo.module';
+import { GoalsModule } from './modules/goals/goals.module';
 import { HabitsModule } from './modules/habits/habits.module';
 import { HealthModule } from './modules/health/health.module';
 import { LifeModule } from './modules/life/life.module';
@@ -28,6 +29,7 @@ import { TransactionInterceptor } from './pipeline/transaction.interceptor';
     HabitsModule,
     XpModule,
     LifeModule,
+    GoalsModule,
     TodayModule,
     DemoModule,
     HealthModule,

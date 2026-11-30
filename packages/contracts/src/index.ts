@@ -35,6 +35,8 @@ export type ProblemCode =
   | 'life_area_minimum'
   | 'life_area_limit'
   | 'life_area_archived'
+  | 'goal_achieved'
+  | 'goal_archived'
   | 'internal';
 
 /** Name of the session cookie and of the header every mutation must carry. */

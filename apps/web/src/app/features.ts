@@ -1,4 +1,5 @@
 import { auth } from '@/features/auth';
+import { goals } from '@/features/goals';
 import { habits } from '@/features/habits';
 import { styleguide } from '@/features/styleguide';
 import { today } from '@/features/today';
@@ -11,6 +12,7 @@ import type { Feature } from './feature';
 export const features: readonly Feature[] = [
   auth,
   today,
+  goals,
   habits,
   // The living style guide ships with development and the mock build only.
   ...(import.meta.env.DEV || import.meta.env.VITE_STYLEGUIDE === 'true' ? [styleguide] : []),
