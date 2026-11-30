@@ -1691,6 +1691,1087 @@
         "tags": ["life wheel"]
       }
     },
+    "/api/v1/goals": {
+      "get": {
+        "operationId": "listGoals",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Every status when absent",
+            "schema": {
+              "$ref": "#/components/schemas/GoalStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Goal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Goals with progress and counts, in position order",
+        "tags": ["goals"]
+      },
+      "post": {
+        "operationId": "createGoal",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Create a goal with its result and purpose",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/goals/{id}": {
+      "get": {
+        "operationId": "getGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "A goal with its tasks and linked habits",
+        "tags": ["goals"]
+      },
+      "patch": {
+        "operationId": "updateGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Change a goal",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/goals/{id}/achieve": {
+      "post": {
+        "operationId": "achieveGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Mark an active goal as achieved; awards its XP",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/goals/{id}/archive": {
+      "post": {
+        "operationId": "archiveGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Put an active goal away without achieving it",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/goals/{id}/reopen": {
+      "post": {
+        "operationId": "reopenGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Make an achieved or archived goal active again; takes back the XP of an achievement",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/goals/{id}/tasks": {
+      "post": {
+        "operationId": "createTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Add a task at the end of the goal",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/tasks/{id}": {
+      "patch": {
+        "operationId": "updateTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Rename, reschedule or move a task",
+        "tags": ["goals"]
+      },
+      "delete": {
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Delete a task",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/tasks/{id}/done": {
+      "post": {
+        "operationId": "completeTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskDoneInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Check a task; awards its XP once",
+        "tags": ["goals"]
+      }
+    },
+    "/api/v1/tasks/{id}/undone": {
+      "post": {
+        "operationId": "reopenTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Uncheck a task; removes its XP",
+        "tags": ["goals"]
+      }
+    },
     "/api/v1/today": {
       "get": {
         "operationId": "getToday",
@@ -2677,6 +3758,563 @@
           }
         },
         "required": ["id", "day", "note", "scores", "average", "lowest", "xpAwarded", "progress"]
+      },
+      "GoalStatus": {
+        "type": "string",
+        "enum": ["active", "achieved", "archived"]
+      },
+      "Goal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStatus"
+              }
+            ]
+          },
+          "achievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "imageFileId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "position": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taskTotal": {
+            "type": "number",
+            "example": 7
+          },
+          "taskDone": {
+            "type": "number",
+            "example": 4
+          },
+          "progress": {
+            "type": "number",
+            "description": "taskDone / taskTotal, from 0 to 1; 0 without tasks",
+            "example": 0.57
+          },
+          "habitCount": {
+            "type": "number",
+            "description": "Active habits linked to the goal"
+          },
+          "habitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Completion rate of the linked habits over the last 30 days, from 0 to 1",
+            "example": 0.82
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "result",
+          "purpose",
+          "targetDate",
+          "lifeAreaId",
+          "status",
+          "achievedAt",
+          "imageFileId",
+          "position",
+          "createdAt",
+          "taskTotal",
+          "taskDone",
+          "progress",
+          "habitCount",
+          "habitRate"
+        ]
+      },
+      "GoalInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Run a 10K"
+          },
+          "result": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "The measurable result: how you will know it is done",
+            "example": "Finish a 10 km race in under 60 minutes"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Why it matters: what keeps you going when it gets hard",
+            "example": "To have the energy to play with my kids without running out of breath"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2027-03-31"
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "imageFileId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An uploaded file of the user, shown as the cover of the goal"
+          }
+        },
+        "required": ["title", "result", "purpose"]
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "doneOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The user's day it was done on"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": ["id", "goalId", "title", "dueOn", "doneAt", "doneOn", "position"]
+      },
+      "GoalHabit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "example": "footprints"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "streak": {
+            "$ref": "#/components/schemas/HabitStreak"
+          },
+          "completionRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Share of the expected check-ins done in the last 30 days; null when none was expected yet"
+          }
+        },
+        "required": ["id", "name", "icon", "kind", "streak", "completionRate"]
+      },
+      "GoalDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStatus"
+              }
+            ]
+          },
+          "achievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "imageFileId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "position": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taskTotal": {
+            "type": "number",
+            "example": 7
+          },
+          "taskDone": {
+            "type": "number",
+            "example": 4
+          },
+          "progress": {
+            "type": "number",
+            "description": "taskDone / taskTotal, from 0 to 1; 0 without tasks",
+            "example": 0.57
+          },
+          "habitCount": {
+            "type": "number",
+            "description": "Active habits linked to the goal"
+          },
+          "habitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Completion rate of the linked habits over the last 30 days, from 0 to 1",
+            "example": 0.82
+          },
+          "tasks": {
+            "description": "In position order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "habits": {
+            "description": "Active habits linked to the goal",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalHabit"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "result",
+          "purpose",
+          "targetDate",
+          "lifeAreaId",
+          "status",
+          "achievedAt",
+          "imageFileId",
+          "position",
+          "createdAt",
+          "taskTotal",
+          "taskDone",
+          "progress",
+          "habitCount",
+          "habitRate",
+          "tasks",
+          "habits"
+        ]
+      },
+      "GoalPatch": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Run a 10K"
+          },
+          "result": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "The measurable result: how you will know it is done",
+            "example": "Finish a 10 km race in under 60 minutes"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Why it matters: what keeps you going when it gets hard",
+            "example": "To have the energy to play with my kids without running out of breath"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2027-03-31"
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "imageFileId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An uploaded file of the user, shown as the cover of the goal"
+          }
+        }
+      },
+      "GoalResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStatus"
+              }
+            ]
+          },
+          "achievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "imageFileId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "position": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taskTotal": {
+            "type": "number",
+            "example": 7
+          },
+          "taskDone": {
+            "type": "number",
+            "example": 4
+          },
+          "progress": {
+            "type": "number",
+            "description": "taskDone / taskTotal, from 0 to 1; 0 without tasks",
+            "example": 0.57
+          },
+          "habitCount": {
+            "type": "number",
+            "description": "Active habits linked to the goal"
+          },
+          "habitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Completion rate of the linked habits over the last 30 days, from 0 to 1",
+            "example": 0.82
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for having achieved this goal"
+          },
+          "account": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "result",
+          "purpose",
+          "targetDate",
+          "lifeAreaId",
+          "status",
+          "achievedAt",
+          "imageFileId",
+          "position",
+          "createdAt",
+          "taskTotal",
+          "taskDone",
+          "progress",
+          "habitCount",
+          "habitRate",
+          "xpAwarded",
+          "account"
+        ]
+      },
+      "TaskInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Sign up for the race"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-05"
+          }
+        },
+        "required": ["title"]
+      },
+      "TaskPatch": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Sign up for the race"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-05"
+          },
+          "position": {
+            "type": "number",
+            "description": "New place among the tasks of the goal, from 0; the others shift to make room",
+            "minimum": 0
+          }
+        }
+      },
+      "TaskDoneInput": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "The user's day the task was completed on, which is the day its XP belongs to. Defaults to today; accepts seven days back to tomorrow",
+            "example": "2026-11-30"
+          }
+        }
+      },
+      "TaskResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "doneOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The user's day it was done on"
+          },
+          "position": {
+            "type": "number"
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this task"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "id",
+          "goalId",
+          "title",
+          "dueOn",
+          "doneAt",
+          "doneOn",
+          "position",
+          "xpAwarded",
+          "progress"
+        ]
       },
       "HabitDayState": {
         "type": "object",

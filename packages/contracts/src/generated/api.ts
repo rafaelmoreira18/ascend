@@ -309,6 +309,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Goals with progress and counts, in position order */
+        get: operations["listGoals"];
+        put?: never;
+        /** Create a goal with its result and purpose */
+        post: operations["createGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A goal with its tasks and linked habits */
+        get: operations["getGoal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a goal */
+        patch: operations["updateGoal"];
+        trace?: never;
+    };
+    "/api/v1/goals/{id}/achieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an active goal as achieved; awards its XP */
+        post: operations["achieveGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goals/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put an active goal away without achieving it */
+        post: operations["archiveGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goals/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make an achieved or archived goal active again; takes back the XP of an achievement */
+        post: operations["reopenGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goals/{id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a task at the end of the goal */
+        post: operations["createTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a task */
+        delete: operations["deleteTask"];
+        options?: never;
+        head?: never;
+        /** Rename, reschedule or move a task */
+        patch: operations["updateTask"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a task; awards its XP once */
+        post: operations["completeTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/undone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Uncheck a task; removes its XP */
+        post: operations["reopenTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/today": {
         parameters: {
             query?: never;
@@ -774,6 +930,248 @@ export interface components {
             /** @description The two lowest areas that are still active, lowest first: where a goal is suggested */
             lowest: string[];
             /** @description XP in the ledger for this assessment */
+            xpAwarded: number;
+            progress: components["schemas"]["Progress"];
+        };
+        /** @enum {string} */
+        GoalStatus: "active" | "achieved" | "archived";
+        Goal: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            result: string;
+            purpose: string;
+            /** Format: date */
+            targetDate: string | null;
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            status: components["schemas"]["GoalStatus"];
+            /** Format: date-time */
+            achievedAt: string | null;
+            /** Format: uuid */
+            imageFileId: string | null;
+            position: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 7 */
+            taskTotal: number;
+            /** @example 4 */
+            taskDone: number;
+            /**
+             * @description taskDone / taskTotal, from 0 to 1; 0 without tasks
+             * @example 0.57
+             */
+            progress: number;
+            /** @description Active habits linked to the goal */
+            habitCount: number;
+            /**
+             * @description Completion rate of the linked habits over the last 30 days, from 0 to 1
+             * @example 0.82
+             */
+            habitRate: number | null;
+        };
+        GoalInput: {
+            /** @example Run a 10K */
+            title: string;
+            /**
+             * @description The measurable result: how you will know it is done
+             * @example Finish a 10 km race in under 60 minutes
+             */
+            result: string;
+            /**
+             * @description Why it matters: what keeps you going when it gets hard
+             * @example To have the energy to play with my kids without running out of breath
+             */
+            purpose: string;
+            /**
+             * Format: date
+             * @example 2027-03-31
+             */
+            targetDate?: string | null;
+            /** Format: uuid */
+            lifeAreaId?: string | null;
+            /**
+             * Format: uuid
+             * @description An uploaded file of the user, shown as the cover of the goal
+             */
+            imageFileId?: string | null;
+        };
+        Task: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            goalId: string;
+            title: string;
+            /** Format: date */
+            dueOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            /**
+             * Format: date
+             * @description The user's day it was done on
+             */
+            doneOn: string | null;
+            position: number;
+        };
+        GoalHabit: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @example footprints */
+            icon: string;
+            kind: components["schemas"]["HabitKind"];
+            streak: components["schemas"]["HabitStreak"];
+            /** @description Share of the expected check-ins done in the last 30 days; null when none was expected yet */
+            completionRate: number | null;
+        };
+        GoalDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            result: string;
+            purpose: string;
+            /** Format: date */
+            targetDate: string | null;
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            status: components["schemas"]["GoalStatus"];
+            /** Format: date-time */
+            achievedAt: string | null;
+            /** Format: uuid */
+            imageFileId: string | null;
+            position: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 7 */
+            taskTotal: number;
+            /** @example 4 */
+            taskDone: number;
+            /**
+             * @description taskDone / taskTotal, from 0 to 1; 0 without tasks
+             * @example 0.57
+             */
+            progress: number;
+            /** @description Active habits linked to the goal */
+            habitCount: number;
+            /**
+             * @description Completion rate of the linked habits over the last 30 days, from 0 to 1
+             * @example 0.82
+             */
+            habitRate: number | null;
+            /** @description In position order */
+            tasks: components["schemas"]["Task"][];
+            /** @description Active habits linked to the goal */
+            habits: components["schemas"]["GoalHabit"][];
+        };
+        GoalPatch: {
+            /** @example Run a 10K */
+            title?: string;
+            /**
+             * @description The measurable result: how you will know it is done
+             * @example Finish a 10 km race in under 60 minutes
+             */
+            result?: string;
+            /**
+             * @description Why it matters: what keeps you going when it gets hard
+             * @example To have the energy to play with my kids without running out of breath
+             */
+            purpose?: string;
+            /**
+             * Format: date
+             * @example 2027-03-31
+             */
+            targetDate?: string | null;
+            /** Format: uuid */
+            lifeAreaId?: string | null;
+            /**
+             * Format: uuid
+             * @description An uploaded file of the user, shown as the cover of the goal
+             */
+            imageFileId?: string | null;
+        };
+        GoalResult: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            result: string;
+            purpose: string;
+            /** Format: date */
+            targetDate: string | null;
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            status: components["schemas"]["GoalStatus"];
+            /** Format: date-time */
+            achievedAt: string | null;
+            /** Format: uuid */
+            imageFileId: string | null;
+            position: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 7 */
+            taskTotal: number;
+            /** @example 4 */
+            taskDone: number;
+            /**
+             * @description taskDone / taskTotal, from 0 to 1; 0 without tasks
+             * @example 0.57
+             */
+            progress: number;
+            /** @description Active habits linked to the goal */
+            habitCount: number;
+            /**
+             * @description Completion rate of the linked habits over the last 30 days, from 0 to 1
+             * @example 0.82
+             */
+            habitRate: number | null;
+            /** @description XP in the ledger for having achieved this goal */
+            xpAwarded: number;
+            account: components["schemas"]["Progress"];
+        };
+        TaskInput: {
+            /** @example Sign up for the race */
+            title: string;
+            /**
+             * Format: date
+             * @example 2026-12-05
+             */
+            dueOn?: string | null;
+        };
+        TaskPatch: {
+            /** @example Sign up for the race */
+            title?: string;
+            /**
+             * Format: date
+             * @example 2026-12-05
+             */
+            dueOn?: string | null;
+            /** @description New place among the tasks of the goal, from 0; the others shift to make room */
+            position?: number;
+        };
+        TaskDoneInput: {
+            /**
+             * Format: date
+             * @description The user's day the task was completed on, which is the day its XP belongs to. Defaults to today; accepts seven days back to tomorrow
+             * @example 2026-11-30
+             */
+            day?: string;
+        };
+        TaskResult: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            goalId: string;
+            title: string;
+            /** Format: date */
+            dueOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            /**
+             * Format: date
+             * @description The user's day it was done on
+             */
+            doneOn: string | null;
+            position: number;
+            /** @description XP in the ledger for this task */
             xpAwarded: number;
             progress: components["schemas"]["Progress"];
         };
@@ -2025,6 +2423,730 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listGoals: {
+        parameters: {
+            query?: {
+                /** @description Every status when absent */
+                status?: components["schemas"]["GoalStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createGoal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateGoal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    achieveGoal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    archiveGoal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reopenGoal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    completeTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskDoneInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reopenTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
