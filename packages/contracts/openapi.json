@@ -2829,6 +2829,291 @@
         "tags": ["today"]
       }
     },
+    "/api/v1/insights/overview": {
+      "get": {
+        "operationId": "getInsightsOverview",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Length of the period in days, ending today in the user's time zone",
+            "schema": {
+              "default": 30,
+              "type": "number",
+              "enum": [7, 30, 90]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Completion and its trend, streaks, perfect days, XP per day, best and weakest habits",
+        "tags": ["insights"]
+      }
+    },
+    "/api/v1/insights/heatmap": {
+      "get": {
+        "operationId": "getInsightsHeatmap",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "A calendar year, cut at today. Without it: the 365 days ending today",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsHeatmap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "One value per day: share of scheduled habits done, and XP",
+        "tags": ["insights"]
+      }
+    },
+    "/api/v1/insights/wheel": {
+      "get": {
+        "operationId": "getInsightsWheel",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Length of the period in days, ending today in the user's time zone",
+            "schema": {
+              "default": 30,
+              "type": "number",
+              "enum": [7, 30, 90]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsWheel"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Life Wheel assessments over time, next to the effort each area received in the period",
+        "tags": ["insights"]
+      }
+    },
+    "/api/v1/insights/goals": {
+      "get": {
+        "operationId": "getInsightsGoals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InsightsGoal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Active goals with their progress and their pace against the target date",
+        "tags": ["insights"]
+      }
+    },
+    "/api/v1/insights/habits/{id}": {
+      "get": {
+        "operationId": "getInsightsHabit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Length of the period in days, ending today in the user's time zone",
+            "schema": {
+              "default": 30,
+              "type": "number",
+              "enum": [7, 30, 90]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsHabit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "One habit in depth: history, streaks, completion by weekday, values",
+        "tags": ["insights"]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "getHealth",
@@ -4569,6 +4854,759 @@
           }
         },
         "required": ["day", "progress", "habits", "tasks", "morning", "summary"]
+      },
+      "InsightsCompletion": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "done / scheduled over the period, 0..1"
+          },
+          "scheduled": {
+            "type": "number",
+            "description": "Habit-days expected and settled in the period"
+          },
+          "done": {
+            "type": "number"
+          },
+          "previousRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rate of the period of the same length before"
+          },
+          "change": {
+            "type": "number",
+            "nullable": true,
+            "description": "rate - previousRate; null when either period had nothing expected"
+          }
+        },
+        "required": ["rate", "scheduled", "done", "previousRate", "change"]
+      },
+      "InsightsDayStreak": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "description": "Consecutive perfect days as of today"
+          },
+          "best": {
+            "type": "number",
+            "description": "Longest run of perfect days in the last two years"
+          }
+        },
+        "required": ["current", "best"]
+      },
+      "InsightsCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "previous": {
+            "type": "number",
+            "description": "The same count over the period before"
+          }
+        },
+        "required": ["count", "previous"]
+      },
+      "InsightsXp": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "XP earned in the period"
+          },
+          "previous": {
+            "type": "number",
+            "description": "XP earned in the period before"
+          },
+          "dailyAverage": {
+            "type": "number",
+            "description": "total / days, rounded"
+          }
+        },
+        "required": ["total", "previous", "dailyAverage"]
+      },
+      "InsightsDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "scheduled": {
+            "type": "number",
+            "description": "Daily habits expected on the day (weekly habits are judged by the week)"
+          },
+          "done": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "done / scheduled, 0..1; null when nothing was expected, which is not a zero"
+          },
+          "xp": {
+            "type": "number",
+            "description": "XP earned on the day, from every source"
+          },
+          "perfect": {
+            "type": "boolean",
+            "description": "The day earned the perfect-day bonus"
+          }
+        },
+        "required": ["day", "scheduled", "done", "rate", "xp", "perfect"]
+      },
+      "InsightsHabitRate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "example": "droplet"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["days", "weeks"],
+            "description": "What scheduled and done count: weekly habits count ISO weeks"
+          },
+          "scheduled": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "null when nothing was expected in the period"
+          }
+        },
+        "required": ["id", "name", "icon", "kind", "lifeAreaId", "unit", "scheduled", "done", "rate"]
+      },
+      "InsightsWeekday": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Sunday"
+          },
+          "scheduled": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["weekday", "scheduled", "done", "rate"]
+      },
+      "InsightsOverview": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "enum": [7, 30, 90]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Today in the user's time zone"
+          },
+          "completion": {
+            "$ref": "#/components/schemas/InsightsCompletion"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/InsightsDayStreak"
+          },
+          "perfectDays": {
+            "$ref": "#/components/schemas/InsightsCount"
+          },
+          "xp": {
+            "$ref": "#/components/schemas/InsightsXp"
+          },
+          "progress": {
+            "description": "Level progress as of now",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              }
+            ]
+          },
+          "series": {
+            "description": "Every day of the period, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsDay"
+            }
+          },
+          "habits": {
+            "description": "Habits from the best rate to the weakest; habits with nothing expected come last",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsHabitRate"
+            }
+          },
+          "bestHabitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Habit with the best rate"
+          },
+          "weakestHabitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Habit with the lowest rate; null when fewer than two habits were judged"
+          },
+          "weekdays": {
+            "description": "Seven entries, Sunday first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsWeekday"
+            }
+          },
+          "bestWeekday": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Weekday with the best rate"
+          }
+        },
+        "required": [
+          "days",
+          "from",
+          "to",
+          "completion",
+          "streak",
+          "perfectDays",
+          "xp",
+          "progress",
+          "series",
+          "habits",
+          "bestHabitId",
+          "weakestHabitId",
+          "weekdays",
+          "bestWeekday"
+        ]
+      },
+      "InsightsHeatmapTotals": {
+        "type": "object",
+        "properties": {
+          "activeDays": {
+            "type": "number",
+            "description": "Days with at least one habit done"
+          },
+          "perfectDays": {
+            "type": "number"
+          },
+          "xp": {
+            "type": "number"
+          }
+        },
+        "required": ["activeDays", "perfectDays", "xp"]
+      },
+      "InsightsHeatmap": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "nullable": true,
+            "description": "The calendar year asked for; null for the last 365 days"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Never after today"
+          },
+          "days": {
+            "description": "Every day from `from` to `to`, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsDay"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/InsightsHeatmapTotals"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Earliest day the account has anything on: how far back there is something to look at"
+          }
+        },
+        "required": ["year", "from", "to", "days", "totals", "firstDay"]
+      },
+      "InsightsAreaEffort": {
+        "type": "object",
+        "properties": {
+          "habitCompletions": {
+            "type": "number",
+            "description": "Habit check-ins done in the period by habits of the area"
+          },
+          "tasksDone": {
+            "type": "number",
+            "description": "Tasks completed in the period on goals of the area"
+          },
+          "share": {
+            "type": "number",
+            "description": "The area's part of all the effort of the period, 0..1"
+          }
+        },
+        "required": ["habitCompletions", "tasksDone", "share"]
+      },
+      "InsightsWheelArea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "example": "health"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "teal",
+              "sky",
+              "violet",
+              "amber",
+              "rose",
+              "lime",
+              "orange",
+              "cyan",
+              "fuchsia",
+              "emerald",
+              "indigo"
+            ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "firstScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Score in the first assessment that rated the area"
+          },
+          "latestScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Score in the most recent assessment"
+          },
+          "change": {
+            "type": "number",
+            "nullable": true,
+            "description": "latestScore - firstScore"
+          },
+          "effort": {
+            "$ref": "#/components/schemas/InsightsAreaEffort"
+          }
+        },
+        "required": ["id", "key", "name", "color", "icon", "firstScore", "latestScore", "change", "effort"]
+      },
+      "InsightsWheelScore": {
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "changeSinceFirst": {
+            "type": "number",
+            "description": "Against the first assessment of the area"
+          },
+          "changeSincePrevious": {
+            "type": "number",
+            "nullable": true,
+            "description": "Against the assessment before; null on the first"
+          }
+        },
+        "required": ["areaId", "score", "changeSinceFirst", "changeSincePrevious"]
+      },
+      "InsightsWheelAssessment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assessedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "average": {
+            "type": "number",
+            "description": "Mean of its scores"
+          },
+          "scores": {
+            "description": "In the order of `areas`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsWheelScore"
+            }
+          }
+        },
+        "required": ["id", "assessedOn", "average", "scores"]
+      },
+      "InsightsWheel": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "enum": [7, 30, 90],
+            "description": "The period the effort is counted over"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "areas": {
+            "description": "Active life areas in wheel order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsWheelArea"
+            }
+          },
+          "assessments": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsWheelAssessment"
+            }
+          }
+        },
+        "required": ["days", "from", "to", "areas", "assessments"]
+      },
+      "GoalPace": {
+        "type": "string",
+        "enum": ["unplanned", "complete", "open", "overdue", "ahead", "on_track", "behind"],
+        "description": "progress against elapsed: `ahead`, `on_track` (within 10 points) or `behind`; `overdue` past the target date, `open` without one, `unplanned` without tasks, `complete` with every task done"
+      },
+      "InsightsGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the goal was created, in the user's time zone"
+          },
+          "targetDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "tasksTotal": {
+            "type": "number"
+          },
+          "tasksDone": {
+            "type": "number"
+          },
+          "tasksDoneRecently": {
+            "type": "number",
+            "description": "Tasks completed in the last 30 days"
+          },
+          "progress": {
+            "type": "number",
+            "description": "tasksDone / tasksTotal, 0..1; 0 without tasks"
+          },
+          "elapsed": {
+            "type": "number",
+            "nullable": true,
+            "description": "Share of the time from start to target date already gone, 0..1; null without a target date"
+          },
+          "daysLeft": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days to the target date; negative once it passed"
+          },
+          "pace": {
+            "description": "progress against elapsed: `ahead`, `on_track` (within 10 points) or `behind`; `overdue` past the target date, `open` without one, `unplanned` without tasks, `complete` with every task done",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalPace"
+              }
+            ]
+          },
+          "projectedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "When the last task gets done at the average rate since the start"
+          },
+          "habitsLinked": {
+            "type": "number",
+            "description": "Active habits linked to the goal"
+          },
+          "habitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Completion of the linked habits over the last 30 days, 0..1"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "lifeAreaId",
+          "startedOn",
+          "targetDate",
+          "tasksTotal",
+          "tasksDone",
+          "tasksDoneRecently",
+          "progress",
+          "elapsed",
+          "daysLeft",
+          "pace",
+          "projectedOn",
+          "habitsLinked",
+          "habitRate"
+        ]
+      },
+      "InsightsHabitSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "kind",
+          "target",
+          "unit",
+          "weekdays",
+          "lifeAreaId",
+          "startedOn",
+          "archivedAt"
+        ]
+      },
+      "InsightsHabitCompletion": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": ["days", "weeks"]
+          },
+          "scheduled": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["unit", "scheduled", "done", "rate"]
+      },
+      "InsightsHabitDayState": {
+        "type": "string",
+        "enum": ["before", "done", "slipped", "partial", "off", "pending", "missed"],
+        "description": "`before` the habit started; `off` a day it is not expected (every unchecked day of a weekly habit); `pending` today still open; `missed` a scheduled day that ended without being done"
+      },
+      "InsightsHabitDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "description": "`before` the habit started; `off` a day it is not expected (every unchecked day of a weekly habit); `pending` today still open; `missed` a scheduled day that ended without being done",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InsightsHabitDayState"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "Count or minutes logged; 1 for a check"
+          }
+        },
+        "required": ["day", "state", "value"]
+      },
+      "InsightsHabitValues": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Sum of the values logged in the period"
+          },
+          "daysLogged": {
+            "type": "number",
+            "description": "Days with a value"
+          },
+          "average": {
+            "type": "number",
+            "description": "Average of the days with a value"
+          },
+          "best": {
+            "type": "number",
+            "description": "Highest value of a day"
+          }
+        },
+        "required": ["total", "daysLogged", "average", "best"]
+      },
+      "InsightsHabit": {
+        "type": "object",
+        "properties": {
+          "habit": {
+            "$ref": "#/components/schemas/InsightsHabitSummary"
+          },
+          "days": {
+            "type": "number",
+            "enum": [7, 30, 90]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "streak": {
+            "description": "Over the whole life of the habit, as of today",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitStreak"
+              }
+            ]
+          },
+          "completion": {
+            "$ref": "#/components/schemas/InsightsHabitCompletion"
+          },
+          "history": {
+            "description": "Every day of the period, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsHabitDay"
+            }
+          },
+          "weekdays": {
+            "description": "Seven entries, Sunday first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsWeekday"
+            }
+          },
+          "values": {
+            "nullable": true,
+            "description": "Count and timed habits only; the daily values are in `history`",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InsightsHabitValues"
+              }
+            ]
+          }
+        },
+        "required": ["habit", "days", "from", "to", "streak", "completion", "history", "weekdays", "values"]
       },
       "Health": {
         "type": "object",

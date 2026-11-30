@@ -482,6 +482,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Completion and its trend, streaks, perfect days, XP per day, best and weakest habits */
+        get: operations["getInsightsOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/heatmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One value per day: share of scheduled habits done, and XP */
+        get: operations["getInsightsHeatmap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/wheel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Life Wheel assessments over time, next to the effort each area received in the period */
+        get: operations["getInsightsWheel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active goals with their progress and their pace against the target date */
+        get: operations["getInsightsGoals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/habits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One habit in depth: history, streaks, completion by weekday, values */
+        get: operations["getInsightsHabit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1284,6 +1369,301 @@ export interface components {
             tasks: components["schemas"]["TodayTask"][];
             morning: components["schemas"]["TodayMorning"];
             summary: components["schemas"]["TodaySummary"];
+        };
+        InsightsCompletion: {
+            /** @description done / scheduled over the period, 0..1 */
+            rate: number | null;
+            /** @description Habit-days expected and settled in the period */
+            scheduled: number;
+            done: number;
+            /** @description Rate of the period of the same length before */
+            previousRate: number | null;
+            /** @description rate - previousRate; null when either period had nothing expected */
+            change: number | null;
+        };
+        InsightsDayStreak: {
+            /** @description Consecutive perfect days as of today */
+            current: number;
+            /** @description Longest run of perfect days in the last two years */
+            best: number;
+        };
+        InsightsCount: {
+            count: number;
+            /** @description The same count over the period before */
+            previous: number;
+        };
+        InsightsXp: {
+            /** @description XP earned in the period */
+            total: number;
+            /** @description XP earned in the period before */
+            previous: number;
+            /** @description total / days, rounded */
+            dailyAverage: number;
+        };
+        InsightsDay: {
+            /**
+             * Format: date
+             * @example 2026-11-30
+             */
+            day: string;
+            /** @description Daily habits expected on the day (weekly habits are judged by the week) */
+            scheduled: number;
+            done: number;
+            /** @description done / scheduled, 0..1; null when nothing was expected, which is not a zero */
+            rate: number | null;
+            /** @description XP earned on the day, from every source */
+            xp: number;
+            /** @description The day earned the perfect-day bonus */
+            perfect: boolean;
+        };
+        InsightsHabitRate: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @example droplet */
+            icon: string;
+            kind: components["schemas"]["HabitKind"];
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            /**
+             * @description What scheduled and done count: weekly habits count ISO weeks
+             * @enum {string}
+             */
+            unit: "days" | "weeks";
+            scheduled: number;
+            done: number;
+            /** @description null when nothing was expected in the period */
+            rate: number | null;
+        };
+        InsightsWeekday: {
+            /** @description 0 = Sunday */
+            weekday: number;
+            scheduled: number;
+            done: number;
+            rate: number | null;
+        };
+        InsightsOverview: {
+            /** @enum {number} */
+            days: 7 | 30 | 90;
+            /** Format: date */
+            from: string;
+            /**
+             * Format: date
+             * @description Today in the user's time zone
+             */
+            to: string;
+            completion: components["schemas"]["InsightsCompletion"];
+            streak: components["schemas"]["InsightsDayStreak"];
+            perfectDays: components["schemas"]["InsightsCount"];
+            xp: components["schemas"]["InsightsXp"];
+            /** @description Level progress as of now */
+            progress: components["schemas"]["Progress"];
+            /** @description Every day of the period, oldest first */
+            series: components["schemas"]["InsightsDay"][];
+            /** @description Habits from the best rate to the weakest; habits with nothing expected come last */
+            habits: components["schemas"]["InsightsHabitRate"][];
+            /**
+             * Format: uuid
+             * @description Habit with the best rate
+             */
+            bestHabitId: string | null;
+            /**
+             * Format: uuid
+             * @description Habit with the lowest rate; null when fewer than two habits were judged
+             */
+            weakestHabitId: string | null;
+            /** @description Seven entries, Sunday first */
+            weekdays: components["schemas"]["InsightsWeekday"][];
+            /** @description Weekday with the best rate */
+            bestWeekday: number | null;
+        };
+        InsightsHeatmapTotals: {
+            /** @description Days with at least one habit done */
+            activeDays: number;
+            perfectDays: number;
+            xp: number;
+        };
+        InsightsHeatmap: {
+            /** @description The calendar year asked for; null for the last 365 days */
+            year: number | null;
+            /** Format: date */
+            from: string;
+            /**
+             * Format: date
+             * @description Never after today
+             */
+            to: string;
+            /** @description Every day from `from` to `to`, oldest first */
+            days: components["schemas"]["InsightsDay"][];
+            totals: components["schemas"]["InsightsHeatmapTotals"];
+            /**
+             * Format: date
+             * @description Earliest day the account has anything on: how far back there is something to look at
+             */
+            firstDay: string | null;
+        };
+        InsightsAreaEffort: {
+            /** @description Habit check-ins done in the period by habits of the area */
+            habitCompletions: number;
+            /** @description Tasks completed in the period on goals of the area */
+            tasksDone: number;
+            /** @description The area's part of all the effort of the period, 0..1 */
+            share: number;
+        };
+        InsightsWheelArea: {
+            /** Format: uuid */
+            id: string;
+            /** @example health */
+            key: string;
+            name: string;
+            /** @enum {string} */
+            color: "teal" | "sky" | "violet" | "amber" | "rose" | "lime" | "orange" | "cyan" | "fuchsia" | "emerald" | "indigo";
+            icon: string;
+            /** @description Score in the first assessment that rated the area */
+            firstScore: number | null;
+            /** @description Score in the most recent assessment */
+            latestScore: number | null;
+            /** @description latestScore - firstScore */
+            change: number | null;
+            effort: components["schemas"]["InsightsAreaEffort"];
+        };
+        InsightsWheelScore: {
+            /** Format: uuid */
+            areaId: string;
+            score: number;
+            /** @description Against the first assessment of the area */
+            changeSinceFirst: number;
+            /** @description Against the assessment before; null on the first */
+            changeSincePrevious: number | null;
+        };
+        InsightsWheelAssessment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            assessedOn: string;
+            /** @description Mean of its scores */
+            average: number;
+            /** @description In the order of `areas` */
+            scores: components["schemas"]["InsightsWheelScore"][];
+        };
+        InsightsWheel: {
+            /**
+             * @description The period the effort is counted over
+             * @enum {number}
+             */
+            days: 7 | 30 | 90;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @description Active life areas in wheel order */
+            areas: components["schemas"]["InsightsWheelArea"][];
+            /** @description Oldest first */
+            assessments: components["schemas"]["InsightsWheelAssessment"][];
+        };
+        /**
+         * @description progress against elapsed: `ahead`, `on_track` (within 10 points) or `behind`; `overdue` past the target date, `open` without one, `unplanned` without tasks, `complete` with every task done
+         * @enum {string}
+         */
+        GoalPace: "unplanned" | "complete" | "open" | "overdue" | "ahead" | "on_track" | "behind";
+        InsightsGoal: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            /**
+             * Format: date
+             * @description The day the goal was created, in the user's time zone
+             */
+            startedOn: string;
+            /** Format: date */
+            targetDate: string | null;
+            tasksTotal: number;
+            tasksDone: number;
+            /** @description Tasks completed in the last 30 days */
+            tasksDoneRecently: number;
+            /** @description tasksDone / tasksTotal, 0..1; 0 without tasks */
+            progress: number;
+            /** @description Share of the time from start to target date already gone, 0..1; null without a target date */
+            elapsed: number | null;
+            /** @description Days to the target date; negative once it passed */
+            daysLeft: number | null;
+            /** @description progress against elapsed: `ahead`, `on_track` (within 10 points) or `behind`; `overdue` past the target date, `open` without one, `unplanned` without tasks, `complete` with every task done */
+            pace: components["schemas"]["GoalPace"];
+            /**
+             * Format: date
+             * @description When the last task gets done at the average rate since the start
+             */
+            projectedOn: string | null;
+            /** @description Active habits linked to the goal */
+            habitsLinked: number;
+            /** @description Completion of the linked habits over the last 30 days, 0..1 */
+            habitRate: number | null;
+        };
+        InsightsHabitSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            icon: string;
+            kind: components["schemas"]["HabitKind"];
+            target: number;
+            unit: string | null;
+            weekdays: number[];
+            /** Format: uuid */
+            lifeAreaId: string | null;
+            /** Format: date */
+            startedOn: string;
+            /** Format: date-time */
+            archivedAt: string | null;
+        };
+        InsightsHabitCompletion: {
+            /** @enum {string} */
+            unit: "days" | "weeks";
+            scheduled: number;
+            done: number;
+            rate: number | null;
+        };
+        /**
+         * @description `before` the habit started; `off` a day it is not expected (every unchecked day of a weekly habit); `pending` today still open; `missed` a scheduled day that ended without being done
+         * @enum {string}
+         */
+        InsightsHabitDayState: "before" | "done" | "slipped" | "partial" | "off" | "pending" | "missed";
+        InsightsHabitDay: {
+            /** Format: date */
+            day: string;
+            /** @description `before` the habit started; `off` a day it is not expected (every unchecked day of a weekly habit); `pending` today still open; `missed` a scheduled day that ended without being done */
+            state: components["schemas"]["InsightsHabitDayState"];
+            /** @description Count or minutes logged; 1 for a check */
+            value: number;
+        };
+        InsightsHabitValues: {
+            /** @description Sum of the values logged in the period */
+            total: number;
+            /** @description Days with a value */
+            daysLogged: number;
+            /** @description Average of the days with a value */
+            average: number;
+            /** @description Highest value of a day */
+            best: number;
+        };
+        InsightsHabit: {
+            habit: components["schemas"]["InsightsHabitSummary"];
+            /** @enum {number} */
+            days: 7 | 30 | 90;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @description Over the whole life of the habit, as of today */
+            streak: components["schemas"]["HabitStreak"];
+            completion: components["schemas"]["InsightsHabitCompletion"];
+            /** @description Every day of the period, oldest first */
+            history: components["schemas"]["InsightsHabitDay"][];
+            /** @description Seven entries, Sunday first */
+            weekdays: components["schemas"]["InsightsWeekday"][];
+            /** @description Count and timed habits only; the daily values are in `history` */
+            values: components["schemas"]["InsightsHabitValues"] | null;
         };
         Health: {
             /** @enum {string} */
@@ -3187,6 +3567,205 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInsightsOverview: {
+        parameters: {
+            query?: {
+                /** @description Length of the period in days, ending today in the user's time zone */
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsOverview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInsightsHeatmap: {
+        parameters: {
+            query?: {
+                /** @description A calendar year, cut at today. Without it: the 365 days ending today */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsHeatmap"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInsightsWheel: {
+        parameters: {
+            query?: {
+                /** @description Length of the period in days, ending today in the user's time zone */
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsWheel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInsightsGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsGoal"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInsightsHabit: {
+        parameters: {
+            query?: {
+                /** @description Length of the period in days, ending today in the user's time zone */
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsHabit"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
