@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Every workspace: typecheck, then lint, then unit tests (the infra tests are the CDK assertions).
+      - run: npm run check
+
+  api-e2e:
+    name: API e2e (PostgreSQL 17)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ascend
+        # Same port as docker-compose.yml, so .env.example works unchanged.
+        ports:
+          - 5450:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ascend"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env
+      # Creates the two roles and both databases through DATABASE_ADMIN_URL, then migrates as the owner.
+      - run: npm run migrate
+      - run: npm run e2e:api
+
+  web:
+    name: Web build and bundle budget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @ascend/web
+      # Fails when the initial JavaScript exceeds 200 KB gzip (docs/02-architecture.md).
+      - run: npm run size -w @ascend/web
+
+  infra:
+    name: CDK synth
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # No AWS credentials on purpose: both stages must synthesize without any lookup.
+      - run: npm run synth -w @ascend/infra
