@@ -1,0 +1,82 @@
+name: Deploy
+
+# Manual runs deploy the chosen stage; a version tag deploys production.
+# Each stage is a GitHub environment of the same name with two variables:
+#   AWS_DEPLOY_ROLE_ARN   the DeployRoleArn output of the stage's stack
+#   AWS_REGION            optional, us-east-1 when absent
+# Protect `prod` in the repository settings (required reviewers, tags `v*` only): the role's trust
+# policy only accepts tokens issued for that environment, so the protection cannot be bypassed.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Stage to deploy
+        type: choice
+        options: [dev, prod]
+        default: dev
+  push:
+    tags: ['v*']
+
+permissions:
+  id-token: write # GitHub OIDC token, exchanged for short-lived AWS credentials
+  contents: read
+
+# One deploy per stage at a time, and never cancel one halfway through a CloudFormation update.
+concurrency:
+  group: deploy-${{ inputs.stage || 'prod' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.stage || 'prod' }}
+    # ARM64 runner: the API image is built natively for Fargate on Graviton, without emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    environment:
+      name: ${{ inputs.stage || 'prod' }}
+      url: ${{ steps.site.outputs.url }}
+    env:
+      STAGE: ${{ inputs.stage || 'prod' }}
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Build the web
+        run: |
+          npm run build -w @ascend/web
+          npm run size -w @ascend/web
+
+      - name: Assume the deploy role (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: ascend-${{ env.STAGE }}-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Builds and pushes the API image as a CDK asset, then updates the stack. The repository is passed
+      # explicitly so that this role is never dropped from the template it is deployed with.
+      - name: Deploy the stack
+        working-directory: infra
+        run: >-
+          npx cdk deploy "Ascend-$STAGE"
+          --require-approval never
+          --context "ascend:githubRepository=$GITHUB_REPOSITORY"
+
+      - name: Run migrations
+        run: infra/scripts/migrate.sh "$STAGE"
+
+      - name: Publish the web and invalidate CloudFront
+        run: infra/scripts/publish-web.sh "$STAGE" apps/web/dist
+
+      - name: Report the site URL
+        id: site
+        run: |
+          url="$(aws cloudformation describe-stacks --stack-name "Ascend-$STAGE" \
+            --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue | [0]" --output text)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed **$STAGE** to $url" >> "$GITHUB_STEP_SUMMARY"
