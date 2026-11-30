@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect, type RouteObject } from 'react-router';
 import { loadMe } from '@/api/session';
+import { onboardingRedirect } from '@/features/goals';
 import { features } from './features';
 import { RootLayout } from './RootLayout';
 import { NotFound, RouteError } from './RouteError';
@@ -9,6 +10,9 @@ import { Splash } from './Splash';
 async function requireSession() {
   const me = await loadMe();
   if (!me) throw redirect('/');
+  // Someone who has never assessed the Life Wheel starts there (they can say "Later").
+  const onboarding = onboardingRedirect(me);
+  if (onboarding) throw redirect(onboarding);
   return null;
 }
 
