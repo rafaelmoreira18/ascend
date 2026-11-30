@@ -13,6 +13,13 @@ import { listenForFirstGesture } from './sound/engine';
 const loadMotionFeatures = () => import('./app/motionFeatures').then((module) => module.default);
 
 async function boot(): Promise<void> {
+  // `vite --mode mock`: an in-memory API answers instead of the network. The import is dropped from
+  // every other build, so none of it reaches production.
+  if (import.meta.env.VITE_API_MOCK === 'true') {
+    const { installMockApi } = await import('./api/mock');
+    installMockApi();
+  }
+
   // Nothing is painted in the fallback language while the user's own is on its way.
   await i18nReady;
   startSync();
