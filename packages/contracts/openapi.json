@@ -1,0 +1,2947 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/auth/demo": {
+      "post": {
+        "description": "The account is isolated from every other visitor and is purged after 24 hours.",
+        "operationId": "createDemo",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sets the session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a guest account seeded with 90 days of data and sign in",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/magic-link": {
+      "post": {
+        "description": "Always answers 202, whatever the address. When a signed-in guest asks, consuming the link turns that guest into a member and keeps the data.",
+        "operationId": "requestMagicLink",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "E-mail a sign-in link",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/magic-link/consume": {
+      "post": {
+        "operationId": "consumeMagicLink",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkConsumeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sets the session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trade the token of a sign-in link for a session",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "End the session of this device",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The signed-in user, with level and XP",
+        "tags": ["auth"]
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Change profile and preferences",
+        "tags": ["auth"]
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Delete the account and all of its data",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/habits": {
+      "get": {
+        "operationId": "listHabits",
+        "parameters": [
+          {
+            "name": "includeArchived",
+            "required": false,
+            "in": "query",
+            "description": "Also return archived habits",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Habit"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Habits in position order, with their streaks",
+        "tags": ["habits"]
+      },
+      "post": {
+        "operationId": "createHabit",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Create a habit that starts today",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/habits/{id}": {
+      "patch": {
+        "operationId": "updateHabit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Change a habit; its kind is fixed",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/habits/{id}/archive": {
+      "post": {
+        "operationId": "archiveHabit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Take a habit out of the day without losing its history",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/habits/{id}/restore": {
+      "post": {
+        "operationId": "restoreHabit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Bring an archived habit back",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/habits/{id}/logs/{day}": {
+      "put": {
+        "description": "Idempotent by nature: it states the result, not a change. Answers with the day and with what moved because of it (streak, XP, level, perfect day).",
+        "operationId": "putHabitLog",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitLogInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitDay"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Set what happened with a habit on a day",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/habit-templates": {
+      "get": {
+        "operationId": "listHabitTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HabitTemplate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The catalog of habit templates",
+        "tags": ["habits"]
+      }
+    },
+    "/api/v1/life-areas": {
+      "get": {
+        "operationId": "listLifeAreas",
+        "parameters": [
+          {
+            "name": "includeArchived",
+            "required": false,
+            "in": "query",
+            "description": "Also return archived areas",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LifeArea"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Life areas in the order of the wheel",
+        "tags": ["life wheel"]
+      },
+      "post": {
+        "operationId": "createLifeArea",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifeAreaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeArea"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Add an area at the end of the wheel",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/life-areas/{id}": {
+      "patch": {
+        "operationId": "updateLifeArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifeAreaPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeArea"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Rename, recolour or move an area",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/life-areas/{id}/archive": {
+      "post": {
+        "operationId": "archiveLifeArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeArea"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Take an area out of the wheel; its goals, habits and past scores stay",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/life-areas/{id}/restore": {
+      "post": {
+        "operationId": "restoreLifeArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeArea"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Bring an archived area back, at the end",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/wheel-assessments": {
+      "get": {
+        "operationId": "listWheelAssessments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WheelAssessment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Assessments, newest first, with scores",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/wheel-assessments/{day}": {
+      "put": {
+        "description": "Idempotent by nature: it states the scores of the day. The XP is awarded once per day.",
+        "operationId": "putWheelAssessment",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WheelAssessmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WheelAssessmentResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Set the assessment of a day: one score per active area",
+        "tags": ["life wheel"]
+      }
+    },
+    "/api/v1/today": {
+      "get": {
+        "operationId": "getToday",
+        "parameters": [
+          {
+            "name": "day",
+            "required": false,
+            "in": "query",
+            "description": "The day to show, in the user's time zone. Defaults to today; accepts seven days back to tomorrow",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Today"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Everything the first screen needs, in one request",
+        "tags": ["today"]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness: the API is up and reaches the database",
+        "tags": ["ops"]
+      }
+    }
+  },
+  "info": {
+    "title": "Ascend API",
+    "description": "Goals, habits, Life Wheel and learning. Authenticated by the `ascend_sid` cookie. Mutations require `X-Requested-With: ascend` and accept `Idempotency-Key`. Errors are `application/problem+json` with a stable `code`.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "ascend_sid": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ascend_sid"
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "urn:ascend:problem:validation_failed"
+          },
+          "title": {
+            "type": "string",
+            "example": "Unprocessable Entity"
+          },
+          "status": {
+            "type": "number",
+            "example": 422
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable identifier; the web translates by it",
+            "example": "validation_failed"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Explanation for developers, in English"
+          },
+          "fields": {
+            "type": "object",
+            "description": "Only with `validation_failed`: property path to the names of the rules it broke",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "example": {
+              "name": ["isNotEmpty"]
+            }
+          }
+        },
+        "required": ["type", "title", "status", "code"]
+      },
+      "Locale": {
+        "type": "string",
+        "enum": ["en", "pt-BR"]
+      },
+      "DemoRequest": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone of the visitor",
+            "example": "America/Sao_Paulo"
+          },
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          }
+        },
+        "required": ["timezone", "locale"]
+      },
+      "UserKind": {
+        "type": "string",
+        "enum": ["guest", "member"]
+      },
+      "Theme": {
+        "type": "string",
+        "enum": ["system", "dark", "light"]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "xp": {
+            "type": "number",
+            "description": "Total XP in the ledger",
+            "example": 6200
+          },
+          "level": {
+            "type": "number",
+            "example": 5
+          },
+          "title": {
+            "type": "string",
+            "description": "English title of the level",
+            "example": "Warrior"
+          },
+          "levelXp": {
+            "type": "number",
+            "description": "XP earned inside the current level",
+            "example": 1200
+          },
+          "levelSize": {
+            "type": "number",
+            "description": "XP the current level takes from start to end",
+            "example": 2500
+          },
+          "fraction": {
+            "type": "number",
+            "description": "levelXp / levelSize, from 0 to 1",
+            "example": 0.48
+          }
+        },
+        "required": ["xp", "level", "title", "levelXp", "levelSize", "fraction"]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserKind"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "description": "Null for guests"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "example": "America/Sao_Paulo"
+          },
+          "theme": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundEnabled": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When a guest account is purged"
+          },
+          "onboarded": {
+            "type": "boolean",
+            "description": "The user has assessed the Life Wheel at least once"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "email",
+          "displayName",
+          "locale",
+          "timezone",
+          "theme",
+          "soundEnabled",
+          "expiresAt",
+          "onboarded",
+          "progress"
+        ]
+      },
+      "MagicLinkRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "ana@example.com"
+          }
+        },
+        "required": ["email"]
+      },
+      "Accepted": {
+        "type": "object",
+        "properties": {}
+      },
+      "MagicLinkConsumeRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token of the link, taken from its `#token=` fragment"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Used when the link creates a new account. Defaults to UTC",
+            "example": "America/Sao_Paulo"
+          },
+          "locale": {
+            "description": "Used when the link creates a new account. Defaults to en",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          }
+        },
+        "required": ["token"]
+      },
+      "MeUpdate": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "example": "America/Sao_Paulo"
+          },
+          "theme": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HabitKind": {
+        "type": "string",
+        "enum": ["build", "quit", "count", "timed", "weekly"]
+      },
+      "HabitStreak": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "description": "Run that is alive as of today",
+            "example": 12
+          },
+          "best": {
+            "type": "number",
+            "example": 21
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["days", "weeks"],
+            "description": "Weekly habits count weeks"
+          }
+        },
+        "required": ["current", "best", "unit"]
+      },
+      "HabitDayStatus": {
+        "type": "string",
+        "enum": ["pending", "done", "slipped", "partial"],
+        "description": "What the log says, `pending` without one. For a quit habit a scheduled day that ended without an answer is `done` (held), the rule its streak follows"
+      },
+      "HabitRecentDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "status": {
+            "description": "What the log says, `pending` without one. For a quit habit a scheduled day that ended without an answer is `done` (held), the rule its streak follows",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitDayStatus"
+              }
+            ]
+          },
+          "scheduled": {
+            "type": "boolean",
+            "description": "The habit is expected on this weekday and had already started"
+          }
+        },
+        "required": ["day", "status", "scheduled"]
+      },
+      "Habit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Empty when the habit has no description"
+          },
+          "icon": {
+            "type": "string",
+            "example": "droplet"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "number",
+            "example": 8
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "glasses"
+          },
+          "weekdays": {
+            "example": [0, 1, 2, 3, 4, 5, 6],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "xp": {
+            "type": "number",
+            "example": 10
+          },
+          "systemKey": {
+            "type": "string",
+            "enum": ["learn", "morning"],
+            "nullable": true,
+            "description": "Set on the two habits the product feeds by itself"
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-09-01"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "position": {
+            "type": "number"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/HabitStreak"
+          },
+          "recentDays": {
+            "description": "The last 14 days in the user's time zone, oldest first, today last",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HabitRecentDay"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "detail",
+          "icon",
+          "kind",
+          "target",
+          "unit",
+          "weekdays",
+          "lifeAreaId",
+          "goalId",
+          "xp",
+          "systemKey",
+          "startedOn",
+          "archivedAt",
+          "position",
+          "streak",
+          "recentDays"
+        ]
+      },
+      "HabitInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Drink water"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 280,
+            "example": "Eight glasses spread through the day."
+          },
+          "icon": {
+            "type": "string",
+            "description": "Name of an icon of the curated set",
+            "example": "droplet"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "number",
+            "description": "A count, minutes, or times per week. Ignored for build and quit (always 1). Defaults: count 1, timed 10, weekly 3",
+            "minimum": 1,
+            "example": 8
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "example": "glasses"
+          },
+          "weekdays": {
+            "description": "Days the habit is expected on, 0 = Sunday. All seven by default",
+            "example": [1, 2, 3, 4, 5],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "xp": {
+            "type": "number",
+            "description": "XP for a day (or week) done. Defaults by kind",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": ["name", "icon", "kind"]
+      },
+      "HabitPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Drink water"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 280,
+            "example": "Eight glasses spread through the day."
+          },
+          "icon": {
+            "type": "string",
+            "description": "Name of an icon of the curated set",
+            "example": "droplet"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "number",
+            "description": "A count, minutes, or times per week. Ignored for build and quit (always 1). Defaults: count 1, timed 10, weekly 3",
+            "minimum": 1,
+            "example": 8
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "example": "glasses"
+          },
+          "weekdays": {
+            "description": "Days the habit is expected on, 0 = Sunday. All seven by default",
+            "example": [1, 2, 3, 4, 5],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "xp": {
+            "type": "number",
+            "description": "XP for a day (or week) done. Defaults by kind",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "HabitLogInput": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["done", "slipped", "clear"],
+            "description": "`done` checks (or holds, for quit), `slipped` is only for quit, `clear` goes back to pending"
+          },
+          "value": {
+            "type": "number",
+            "description": "Count and timed habits: the total of the day. The server derives partial or done from it",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        }
+      },
+      "HabitDay": {
+        "type": "object",
+        "properties": {
+          "habitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "scheduled": {
+            "type": "boolean",
+            "description": "The habit is expected on this weekday and had already started"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitDayStatus"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "Count or minutes logged; 1 for a check, 0 when pending or slipped"
+          },
+          "target": {
+            "type": "number"
+          },
+          "weekCount": {
+            "type": "number",
+            "description": "Weekly habits only: checks in the ISO week of the day"
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this habit on this day (for a weekly habit, in this ISO week)"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/HabitStreak"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "perfectDay": {
+            "type": "boolean",
+            "description": "Every scheduled habit of the day is done"
+          }
+        },
+        "required": [
+          "habitId",
+          "day",
+          "scheduled",
+          "status",
+          "value",
+          "target",
+          "xpAwarded",
+          "streak",
+          "progress",
+          "perfectDay"
+        ]
+      },
+      "HabitTemplate": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "drinkWater"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "nameKey": {
+            "type": "string",
+            "description": "i18n key of the name",
+            "example": "habitTemplates.drinkWater.name"
+          },
+          "detailKey": {
+            "type": "string",
+            "description": "i18n key of the description",
+            "example": "habitTemplates.drinkWater.detail"
+          },
+          "icon": {
+            "type": "string",
+            "example": "droplet"
+          },
+          "target": {
+            "type": "number",
+            "example": 8
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "description": "English unit; `habitTemplates.<key>.unit` translates it"
+          },
+          "areaKey": {
+            "type": "string",
+            "description": "Key of the default life area it belongs to",
+            "example": "health"
+          },
+          "xp": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": ["key", "kind", "nameKey", "detailKey", "icon", "target", "unit", "areaKey", "xp"]
+      },
+      "AreaColor": {
+        "type": "string",
+        "enum": [
+          "teal",
+          "sky",
+          "violet",
+          "amber",
+          "rose",
+          "lime",
+          "orange",
+          "cyan",
+          "fuchsia",
+          "emerald",
+          "indigo"
+        ],
+        "description": "Name of a hue of the palette"
+      },
+      "LifeArea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable slug; the default areas keep theirs when renamed",
+            "example": "health"
+          },
+          "name": {
+            "type": "string",
+            "example": "Health"
+          },
+          "color": {
+            "description": "Name of a hue of the palette",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaColor"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "example": "activity"
+          },
+          "position": {
+            "type": "number",
+            "description": "Order around the wheel"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": ["id", "key", "name", "color", "icon", "position", "archivedAt"]
+      },
+      "LifeAreaInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "Travel"
+          },
+          "color": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaColor"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "description": "Name of an icon of the curated set",
+            "example": "compass"
+          }
+        },
+        "required": ["name", "color"]
+      },
+      "LifeAreaPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "Travel"
+          },
+          "color": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaColor"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "description": "Name of an icon of the curated set",
+            "example": "compass"
+          },
+          "position": {
+            "type": "number",
+            "description": "New place among the active areas, from 0; the others shift to make room",
+            "minimum": 0
+          }
+        }
+      },
+      "WheelScore": {
+        "type": "object",
+        "properties": {
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 7
+          }
+        },
+        "required": ["lifeAreaId", "score"]
+      },
+      "WheelAssessment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "scores": {
+            "description": "In the order of the wheel",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WheelScore"
+            }
+          },
+          "average": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mean score, one decimal",
+            "example": 6.3
+          },
+          "lowest": {
+            "description": "The two lowest areas that are still active, lowest first: where a goal is suggested",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["id", "day", "note", "scores", "average", "lowest"]
+      },
+      "WheelAssessmentInput": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "description": "One score for every active life area",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WheelScore"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": ["scores"]
+      },
+      "WheelAssessmentResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "scores": {
+            "description": "In the order of the wheel",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WheelScore"
+            }
+          },
+          "average": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mean score, one decimal",
+            "example": 6.3
+          },
+          "lowest": {
+            "description": "The two lowest areas that are still active, lowest first: where a goal is suggested",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this assessment"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": ["id", "day", "note", "scores", "average", "lowest", "xpAwarded", "progress"]
+      },
+      "HabitDayState": {
+        "type": "object",
+        "properties": {
+          "habitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "scheduled": {
+            "type": "boolean",
+            "description": "The habit is expected on this weekday and had already started"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitDayStatus"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "Count or minutes logged; 1 for a check, 0 when pending or slipped"
+          },
+          "target": {
+            "type": "number"
+          },
+          "weekCount": {
+            "type": "number",
+            "description": "Weekly habits only: checks in the ISO week of the day"
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this habit on this day (for a weekly habit, in this ISO week)"
+          }
+        },
+        "required": ["habitId", "day", "scheduled", "status", "value", "target", "xpAwarded"]
+      },
+      "TodayHabit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Empty when the habit has no description"
+          },
+          "icon": {
+            "type": "string",
+            "example": "droplet"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "number",
+            "example": 8
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "glasses"
+          },
+          "weekdays": {
+            "example": [0, 1, 2, 3, 4, 5, 6],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lifeAreaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "xp": {
+            "type": "number",
+            "example": 10
+          },
+          "systemKey": {
+            "type": "string",
+            "enum": ["learn", "morning"],
+            "nullable": true,
+            "description": "Set on the two habits the product feeds by itself"
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-09-01"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "position": {
+            "type": "number"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/HabitStreak"
+          },
+          "recentDays": {
+            "description": "The last 14 days in the user's time zone, oldest first, today last",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HabitRecentDay"
+            }
+          },
+          "today": {
+            "description": "How the habit stands on the requested day",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HabitDayState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "detail",
+          "icon",
+          "kind",
+          "target",
+          "unit",
+          "weekdays",
+          "lifeAreaId",
+          "goalId",
+          "xp",
+          "systemKey",
+          "startedOn",
+          "archivedAt",
+          "position",
+          "streak",
+          "recentDays",
+          "today"
+        ]
+      },
+      "TodayTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Open and due before the requested day"
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": ["id", "goalId", "goalTitle", "title", "dueOn", "overdue", "doneAt"]
+      },
+      "TodayMorning": {
+        "type": "object",
+        "properties": {
+          "completed": {
+            "type": "boolean",
+            "description": "The morning session of the day was completed"
+          }
+        },
+        "required": ["completed"]
+      },
+      "TodaySummary": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "number",
+            "description": "Habits expected on the day; weekly habits are judged by the week and stay out"
+          },
+          "done": {
+            "type": "number"
+          },
+          "perfectDay": {
+            "type": "boolean",
+            "description": "Every scheduled habit is done"
+          },
+          "dayStreak": {
+            "type": "number",
+            "description": "Consecutive perfect days as of today"
+          }
+        },
+        "required": ["scheduled", "done", "perfectDay", "dayStreak"]
+      },
+      "Today": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "habits": {
+            "description": "Active habits in position order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayHabit"
+            }
+          },
+          "tasks": {
+            "description": "Tasks of active goals due on the day, overdue, or done on the day",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayTask"
+            }
+          },
+          "morning": {
+            "$ref": "#/components/schemas/TodayMorning"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TodaySummary"
+          }
+        },
+        "required": ["day", "progress", "habits", "tasks", "morning", "summary"]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok"]
+          }
+        },
+        "required": ["status"]
+      }
+    }
+  }
+}
