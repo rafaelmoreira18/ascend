@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { isApiError } from '@/api/client';
 import { useMe } from '@/api/session';
+import { GoalVision } from '@/features/vision/GoalVision';
 import { useCurrentDay } from '@/lib/day';
 import { formatDay } from '@/lib/format';
 import { Button, Chip, EmptyState, Icon, ProgressBar, Skeleton, toast } from '@/ui';
@@ -208,6 +209,8 @@ export function GoalScreen() {
       </section>
 
       <LinkedHabits habits={data.habits} />
+
+      <GoalVision goalId={data.id} />
 
       <footer className="flex flex-col gap-2">
         {data.status === 'active' ? (

@@ -6,10 +6,12 @@ import { todayQuery } from '@/api/queries';
 import { useMe } from '@/api/session';
 import { HabitRow } from '@/features/habits/components/HabitRow';
 import { useLogHabit } from '@/features/habits/useLogHabit';
+import { VisionLink } from '@/features/vision/VisionLink';
 import { useCurrentDay } from '@/lib/day';
 import { errorMessage } from '@/lib/errors';
 import { Button, EmptyState, Icon, Skeleton } from '@/ui';
 import { DayHero } from './components/DayHero';
+import { MorningCard } from './components/MorningCard';
 import { TaskList } from './components/TaskList';
 
 export function TodayScreen() {
@@ -40,6 +42,8 @@ export function TodayScreen() {
   return (
     <div className="flex flex-col gap-6">
       <DayHero today={data} />
+
+      {!data.morning.completed ? <MorningCard /> : null}
 
       <section aria-labelledby="today-habits">
         <div className="mb-2 flex items-baseline justify-between px-1">
@@ -120,6 +124,8 @@ export function TodayScreen() {
         </h2>
         <TaskList tasks={data.tasks} />
       </section>
+
+      <VisionLink />
     </div>
   );
 }

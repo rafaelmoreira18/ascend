@@ -8,7 +8,7 @@ first step of onboarding. Types come from `@ascend/contracts`; rules from `@asce
 | Path           | Screen          | Notes                                                                                   |
 | -------------- | --------------- | --------------------------------------------------------------------------------------- |
 | `/goals`       | `GoalsScreen`   | `?assess=1` runs the assessment, `?new=<areaId>` opens a new goal, `?task=new` a new task |
-| `/goals/:id`   | `GoalScreen`    | Purpose quoted large, result, tasks, linked habits, achieve / archive / reopen |
+| `/goals/:id`   | `GoalScreen`    | Purpose quoted large, result, tasks, linked habits, its vision images, achieve / archive / reopen |
 | `/welcome`     | `WelcomeScreen` | Outside the shell. Where the router sends someone with `Me.onboarded` false             |
 
 ## Map
@@ -44,6 +44,11 @@ first step of onboarding. Types come from `@ascend/contracts`; rules from `@asce
   inside the bundle budget; drag would pull in the rest. Arrows are also reachable by keyboard.
 - **The dial is a `role="slider"`** with arrow keys, Home/End and two buttons; dragging is the fast path,
   not the only one.
+- **Goal cards show the goal's picture** when it has one, a strip in the hue of the area otherwise.
+  File URLs only travel with the vision board, so `goalCovers` (`group.ts`) looks the picture up in the
+  cached board: the file `Goal.imageFileId` names, else the first board image linked to the goal.
+- **Vision entry points**: the goal page ends with `GoalVision` (the goal's images, add one already
+  linked to it) and the tab ends with `VisionLink` (the whole board), both from `features/vision`.
 - **The goal sheet asks three questions** (what, how you will know, why) instead of labelled fields: the
   result and the purpose are what the product is about.
 - New areas get a default icon; picking an icon is left out until someone asks for it.
