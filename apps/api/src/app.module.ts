@@ -10,6 +10,7 @@ import { DemoModule } from './modules/demo/demo.module';
 import { GoalsModule } from './modules/goals/goals.module';
 import { HabitsModule } from './modules/habits/habits.module';
 import { HealthModule } from './modules/health/health.module';
+import { InsightsModule } from './modules/insights/insights.module';
 import { LifeModule } from './modules/life/life.module';
 import { TodayModule } from './modules/today/today.module';
 import { XpModule } from './modules/xp/xp.module';
@@ -31,6 +32,7 @@ import { TransactionInterceptor } from './pipeline/transaction.interceptor';
     LifeModule,
     GoalsModule,
     TodayModule,
+    InsightsModule,
     DemoModule,
     HealthModule,
   ],
