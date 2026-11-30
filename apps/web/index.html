@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ascend</title>
+    <meta name="description" content="Goals, habits, a life wheel and a morning ritual: run your life on purpose." />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Painted before any CSS loads; the app rewrites it with the resolved --bg when the theme changes. -->
+    <meta name="theme-color" content="#070a12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ascend" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <style>
+      /* The only colors outside tokens.css: the first frame, before the stylesheet arrives. They mirror --bg. */
+      html { background: #070a12; }
+      html[data-theme='light'] { background: #f6f7fb; }
+      @media (prefers-color-scheme: light) { html[data-theme='system'] { background: #f6f7fb; } }
+    </style>
+    <script>
+      // Apply the stored theme before the first paint (same key as src/stores/prefs.ts).
+      try {
+        var stored = JSON.parse(localStorage.getItem('ascend.prefs') || 'null');
+        var theme = stored && stored.state && stored.state.theme;
+        if (theme === 'light' || theme === 'system' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Ascend needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
