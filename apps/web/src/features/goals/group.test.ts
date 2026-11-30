@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { area, assessment, goal } from './fixtures.test-support';
-import { areaColor, countByStatus, groupGoals } from './group';
+import type { VisionItem } from '@ascend/contracts';
+import { areaColor, countByStatus, goalCovers, groupGoals } from './group';
 
 describe('groupGoals', () => {
   const areas = [
@@ -52,5 +53,28 @@ describe('areaColor', () => {
   it('points at the token of the hue, or at the accent without one', () => {
     expect(areaColor('rose')).toBe('var(--area-rose)');
     expect(areaColor(null)).toBe('var(--accent)');
+  });
+});
+
+describe('goalCovers', () => {
+  const item = (id: string, goalId: string | null, position: number): VisionItem => ({
+    id,
+    caption: '',
+    goalId,
+    position,
+    image: { id: `file-${id}`, url: `/img/${id}`, contentType: 'image/jpeg', width: 4, height: 3, sizeBytes: 1 },
+    createdAt: '2026-11-01T12:00:00.000Z',
+  });
+
+  it('uses the cover a goal names, else its first image on the board, else nothing', () => {
+    const board = [item('c', 'run', 2), item('a', 'run', 0), item('b', 'save', 1), item('d', null, 3)];
+    const covers = goalCovers(
+      [goal('run'), goal('save', { imageFileId: 'file-d' }), goal('read'), goal('gone', { imageFileId: 'x' })],
+      board,
+    );
+    expect(covers.get('run')?.url).toBe('/img/a');
+    expect(covers.get('save')?.url).toBe('/img/d');
+    expect(covers.has('read')).toBe(false);
+    expect(covers.has('gone')).toBe(false);
   });
 });

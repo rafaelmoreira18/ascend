@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/api/session';
+import { useVisionItems } from '@/features/vision/api';
+import { VisionLink } from '@/features/vision/VisionLink';
 import { useCurrentDay } from '@/lib/day';
 import { Button, EmptyState, Icon, Segmented, Skeleton } from '@/ui';
 import { goalsError, useAssessments, useGoals, useLifeAreas } from './api';
@@ -9,7 +11,7 @@ import { AreasSheet } from './areas/AreasSheet';
 import { GoalCard } from './components/GoalCard';
 import { GoalFormSheet } from './components/GoalFormSheet';
 import { QuickTaskSheet } from './components/QuickTaskSheet';
-import { areaColor, countByStatus, groupGoals, type GoalFilter } from './group';
+import { areaColor, countByStatus, goalCovers, groupGoals, type GoalFilter } from './group';
 import { AssessmentFlow } from './wheel/AssessmentFlow';
 import { WheelHero } from './wheel/WheelHero';
 
@@ -29,11 +31,14 @@ export function GoalsScreen() {
   const areas = useLifeAreas();
   const assessments = useAssessments();
   const goals = useGoals();
+  // The pictures come with the vision board; the cards do not wait for them.
+  const board = useVisionItems();
   const [filter, setFilter] = useState<GoalFilter>('active');
   const [managing, setManaging] = useState(false);
 
   const active = useMemo(() => (areas.data ?? []).filter((area) => !area.archivedAt), [areas.data]);
   const all = useMemo(() => goals.data ?? [], [goals.data]);
+  const covers = useMemo(() => goalCovers(all, board.data ?? []), [all, board.data]);
   const counts = countByStatus(all);
   const shown = counts[filter] === 0 ? 'active' : filter;
   const sections = groupGoals(
@@ -157,7 +162,13 @@ export function GoalsScreen() {
                 </div>
                 <ul className="flex flex-col gap-3">
                   {section.goals.map((goal) => (
-                    <GoalCard key={goal.id} goal={goal} area={section.area} today={today} />
+                    <GoalCard
+                      key={goal.id}
+                      goal={goal}
+                      area={section.area}
+                      today={today}
+                      image={covers.get(goal.id)}
+                    />
                   ))}
                 </ul>
               </section>
@@ -165,6 +176,8 @@ export function GoalsScreen() {
           </div>
         )}
       </section>
+
+      <VisionLink />
 
       {params.get('assess') ? (
         <AssessmentFlow

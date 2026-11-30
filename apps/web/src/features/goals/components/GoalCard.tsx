@@ -1,6 +1,7 @@
-import type { Goal, LifeArea } from '@ascend/contracts';
+import type { Goal, ImageFile, LifeArea } from '@ascend/contracts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { cn } from '@/lib/cn';
 import { Chip, Icon, ProgressBar } from '@/ui';
 import { areaColor } from '../group';
 import { deadlineLabel } from '../tasks';
@@ -9,13 +10,15 @@ export interface GoalCardProps {
   goal: Goal;
   area: LifeArea | null;
   today: string;
+  /** The goal's picture, when it has one on the vision board. */
+  image?: ImageFile;
 }
 
 /**
- * A goal in the list: a strip in the hue of its area, the title, the measurable result, how far the
- * tasks are and how many days are left. The whole card opens the goal.
+ * A goal in the list: its picture (or, without one, a strip in the hue of its area), the title, the
+ * measurable result, how far the tasks are and how many days are left. The whole card opens the goal.
  */
-export function GoalCard({ goal, area, today }: GoalCardProps) {
+export function GoalCard({ goal, area, today, image }: GoalCardProps) {
   const { t } = useTranslation();
   const color = areaColor(area?.color);
   const deadline = goal.status === 'active' ? deadlineLabel(goal.targetDate, today) : null;
@@ -27,21 +30,39 @@ export function GoalCard({ goal, area, today }: GoalCardProps) {
         to={`/goals/${goal.id}`}
         className="glass relative block overflow-hidden rounded-card transition-[transform,background-color] duration-180 ease-out hover:bg-glass-hover active:scale-[0.985]"
       >
+        {image ? (
+          // Decorative here: the card is named by the goal's own words right under it.
+          <img
+            src={image.url}
+            alt=""
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="block h-28 w-full bg-glass-hover object-cover"
+          />
+        ) : (
+          <span
+            className="block h-14"
+            style={{
+              backgroundImage: `linear-gradient(120deg, color-mix(in oklab, ${color} 30%, transparent), color-mix(in oklab, ${color} 4%, transparent) 70%)`,
+            }}
+            aria-hidden="true"
+          />
+        )}
         <span
-          className="block h-14"
-          style={{
-            backgroundImage: `linear-gradient(120deg, color-mix(in oklab, ${color} 30%, transparent), color-mix(in oklab, ${color} 4%, transparent) 70%)`,
-          }}
-          aria-hidden="true"
-        />
-        <span
-          className="glass-dense absolute left-4 top-8 flex size-11 items-center justify-center rounded-control"
+          className={cn(
+            'glass-dense absolute left-4 flex size-11 items-center justify-center rounded-control',
+            image ? 'top-[5.5rem]' : 'top-8',
+          )}
           style={{ color }}
           aria-hidden="true"
         >
           <Icon name={area?.icon ?? 'flag'} size={22} />
         </span>
-        <span className="absolute right-3 top-3">
+        {/* Over a photograph the chip needs a surface of its own to stay readable. */}
+        <span className={cn('absolute right-3 top-3', image && 'rounded-full bg-raised')}>
           {goal.status === 'achieved' ? (
             <Chip tone="success" icon="check">
               {t('goals:status.achieved')}

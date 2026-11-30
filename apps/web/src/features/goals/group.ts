@@ -1,4 +1,4 @@
-import type { Goal, LifeArea, WheelAssessment } from '@ascend/contracts';
+import type { Goal, ImageFile, LifeArea, VisionItem, WheelAssessment } from '@ascend/contracts';
 
 export interface GoalSection {
   /** `null` gathers the goals that belong to no area. */
@@ -27,6 +27,24 @@ export function groupGoals(
   const loose = goals.filter((goal) => !goal.lifeAreaId || !known.has(goal.lifeAreaId));
   if (loose.length > 0) sections.push({ area: null, score: null, goals: loose });
   return sections.filter((section) => section.goals.length > 0);
+}
+
+/**
+ * The picture of each goal, by goal id. A goal names its cover (`imageFileId`); file URLs only travel
+ * with the vision board, so the cover is looked up there, and a goal without one takes the first board
+ * image linked to it. Goals with no picture are absent.
+ */
+export function goalCovers(goals: readonly Goal[], board: readonly VisionItem[]): Map<string, ImageFile> {
+  const byFile = new Map(board.map((item) => [item.image.id, item.image]));
+  const covers = new Map<string, ImageFile>();
+  const ordered = [...board].sort((a, b) => a.position - b.position);
+  for (const goal of goals) {
+    const cover =
+      (goal.imageFileId ? byFile.get(goal.imageFileId) : undefined) ??
+      ordered.find((item) => item.goalId === goal.id)?.image;
+    if (cover) covers.set(goal.id, cover);
+  }
+  return covers;
 }
 
 export type GoalFilter = 'active' | 'achieved' | 'archived';
