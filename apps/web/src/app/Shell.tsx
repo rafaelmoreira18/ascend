@@ -13,6 +13,9 @@ import { TopBar } from './TopBar';
 // Sheets open on demand, so their code is fetched on demand too.
 const QuickLogSheet = lazy(() => import('./QuickLogSheet'));
 const ProfileSheet = lazy(() => import('./ProfileSheet'));
+// The audio player belongs to the Learn feature; the shell gives it its place above the tab bar. While
+// something is docked there, `--dock-h` lifts the end of the screen above it.
+const PlayerDock = lazy(() => import('@/features/learn/player/PlayerDock'));
 
 /** True once `flag` has been on for `delay` ms: avoids flashing a skeleton for a chunk that is already cached. */
 function useDelayed(flag: boolean, delay: number): boolean {
@@ -82,7 +85,7 @@ export function Shell() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[480px] px-4 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+40px)] pt-2 outline-none rail:pb-14"
+        className="mx-auto w-full max-w-[480px] px-4 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+var(--dock-h,0px)+40px)] pt-2 outline-none rail:pb-[calc(56px+var(--dock-h,0px))]"
       >
         {me.kind === 'guest' ? <GuestBanner /> : null}
         {showSkeleton ? (
@@ -98,6 +101,10 @@ export function Shell() {
           </m.div>
         )}
       </main>
+
+      <Suspense fallback={null}>
+        <PlayerDock />
+      </Suspense>
 
       <TabBar
         action={

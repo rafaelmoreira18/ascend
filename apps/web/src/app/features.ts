@@ -2,6 +2,7 @@ import { auth } from '@/features/auth';
 import { goals } from '@/features/goals';
 import { habits } from '@/features/habits';
 import { insights } from '@/features/insights';
+import { learn } from '@/features/learn';
 import { morning } from '@/features/morning';
 import { styleguide } from '@/features/styleguide';
 import { today } from '@/features/today';
@@ -18,6 +19,7 @@ export const features: readonly Feature[] = [
   goals,
   habits,
   insights,
+  learn,
   morning,
   vision,
   // The living style guide ships with development and the mock build only.

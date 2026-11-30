@@ -11,6 +11,7 @@ import { GoalsModule } from './modules/goals/goals.module';
 import { HabitsModule } from './modules/habits/habits.module';
 import { HealthModule } from './modules/health/health.module';
 import { InsightsModule } from './modules/insights/insights.module';
+import { LearnModule } from './modules/learn/learn.module';
 import { LifeModule } from './modules/life/life.module';
 import { MorningModule } from './modules/morning/morning.module';
 import { TodayModule } from './modules/today/today.module';
@@ -37,6 +38,7 @@ import { TransactionInterceptor } from './pipeline/transaction.interceptor';
     MorningModule,
     VisionModule,
     InsightsModule,
+    LearnModule,
     DemoModule,
     HealthModule,
   ],

@@ -684,6 +684,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/podcasts/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The curated topics of the Learn tab */
+        get: operations["listPodcastTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find shows by words, by topic, or both
+         * @description Reads the Apple Podcasts directory (answers are cached) and stores what it finds in the shared catalog. `503 catalog_unavailable` when the directory does not answer.
+         */
+        get: operations["searchPodcasts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/shows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A show and one page of its episodes, newest first
+         * @description The first page refreshes the episodes from the feed of the show when they are older than three hours. `502 feed_unavailable` when the feed cannot be read and nothing was ever stored.
+         */
+        get: operations["getPodcastShow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/follows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shows the user follows, latest first */
+        get: operations["listPodcastFollows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/follows/{showId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Follow a show */
+        put: operations["followPodcast"];
+        post?: never;
+        /** Stop following a show */
+        delete: operations["unfollowPodcast"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The queue, in playing order */
+        get: operations["getPodcastQueue"];
+        /** Replace the queue with this ordered list of episodes */
+        put: operations["putPodcastQueue"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/progress/{episodeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save where the user is in an episode and how long they just listened
+         * @description The listened seconds are added to the day; past the target of the `learn` habit the habit is done and its XP is awarded, once per day.
+         */
+        put: operations["putListeningProgress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/podcasts/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Episodes started and not finished, the latest first */
+        get: operations["continueListening"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1930,6 +2077,142 @@ export interface components {
             weekdays: components["schemas"]["InsightsWeekday"][];
             /** @description Count and timed habits only; the daily values are in `history` */
             values: components["schemas"]["InsightsHabitValues"] | null;
+        };
+        PodcastTopic: {
+            /**
+             * @description Stable key; the web translates by it
+             * @enum {string}
+             */
+            key: "self-improvement" | "health-fitness" | "mental-health" | "business" | "entrepreneurship" | "investing" | "education" | "science" | "technology" | "relationships" | "philosophy" | "spirituality";
+            /**
+             * @description English name
+             * @example Self-improvement
+             */
+            name: string;
+        };
+        PodcastShow: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Id of the show in the Apple Podcasts directory
+             * @example 1430315931
+             */
+            itunesId: number;
+            title: string;
+            /** @description Empty when the directory names nobody */
+            author: string;
+            /** @description Square cover, served by the directory */
+            artworkUrl: string | null;
+            /** @description Curated topics the show belongs to */
+            topics: ("self-improvement" | "health-fitness" | "mental-health" | "business" | "entrepreneurship" | "investing" | "education" | "science" | "technology" | "relationships" | "philosophy" | "spirituality")[];
+            /** @description Plain text; empty until the feed of the show has been read once */
+            description: string;
+            /** @description The signed-in user follows the show */
+            followed: boolean;
+        };
+        EpisodeProgress: {
+            /** @example 734 */
+            positionSeconds: number;
+            /**
+             * @description Duration the player measured; 0 while unknown
+             * @example 2710
+             */
+            durationSeconds: number;
+            /** @description Listened to the end, or close enough to it */
+            completed: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PodcastEpisode: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            showId: string;
+            showTitle: string;
+            showArtworkUrl: string | null;
+            title: string;
+            /** @description Show notes as plain text, at most 2000 characters */
+            description: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** @description As the feed states it; null when it does not */
+            durationSeconds: number | null;
+            /** @description The publisher's own URL: the audio is never proxied or stored */
+            audioUrl: string;
+            /** @description Cover of the episode when it has its own */
+            artworkUrl: string | null;
+            /** @description Null when never played */
+            progress: components["schemas"]["EpisodeProgress"] | null;
+            /** @description The episode is in the queue of the signed-in user */
+            queued: boolean;
+        };
+        PodcastShowPage: {
+            show: components["schemas"]["PodcastShow"];
+            /** @description Newest first */
+            episodes: components["schemas"]["PodcastEpisode"][];
+            /** @description Pass it back as `cursor` for the next page */
+            nextCursor: string | null;
+            /** @description The feed could not be read just now: these are the episodes of the last successful read */
+            stale: boolean;
+        };
+        QueueInput: {
+            /** @description The whole queue, in the order it should play. An empty list clears it */
+            episodeIds: string[];
+        };
+        ListeningProgressInput: {
+            /** @description Where the playhead is */
+            positionSeconds: number;
+            /** @description Duration the player measured; 0 while it is unknown */
+            durationSeconds: number;
+            /** @description Seconds actually played since the previous report (wall clock, not playhead): it is added to the day. Send an `Idempotency-Key` so a retry does not count twice */
+            listenedSeconds: number;
+            /**
+             * Format: date
+             * @description The user's day the listening belongs to
+             * @example 2026-11-30
+             */
+            day: string;
+        };
+        LearnHabitUpdate: {
+            /** Format: uuid */
+            habitId: string;
+            /**
+             * @description Minutes in the log of the day
+             * @example 15
+             */
+            minutes: number;
+            /**
+             * @description Minutes that make the habit done
+             * @example 15
+             */
+            targetMinutes: number;
+            /** @description The habit is done on this day */
+            done: boolean;
+            /** @description This report is the one that completed it */
+            justCompleted: boolean;
+            /**
+             * @description XP in the ledger for the habit on this day
+             * @example 15
+             */
+            xpAwarded: number;
+        };
+        ListeningProgress: {
+            /** Format: uuid */
+            episodeId: string;
+            positionSeconds: number;
+            durationSeconds: number;
+            /** @description The episode is finished; it also left the queue */
+            completed: boolean;
+            /** Format: date */
+            day: string;
+            /**
+             * @description Seconds listened on that day, this report included
+             * @example 912
+             */
+            daySeconds: number;
+            /** @description Present when this report moved the `learn` habit (a new whole minute of the day). Null otherwise, and when the habit is archived */
+            learnHabit: components["schemas"]["LearnHabitUpdate"] | null;
+            progress: components["schemas"]["Progress"];
         };
         Health: {
             /** @enum {string} */
@@ -4548,6 +4831,463 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listPodcastTopics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastTopic"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    searchPodcasts: {
+        parameters: {
+            query?: {
+                /** @description Words to look for; at least 2 characters */
+                q?: string;
+                /** @description A topic. Alone it lists the most listened shows of the topic; with `q` it filters the search */
+                genre?: "self-improvement" | "health-fitness" | "mental-health" | "business" | "entrepreneurship" | "investing" | "education" | "science" | "technology" | "relationships" | "philosophy" | "spirituality";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastShow"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getPodcastShow: {
+        parameters: {
+            query?: {
+                /** @description `nextCursor` of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastShowPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listPodcastFollows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastShow"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    followPodcast: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                showId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastShow"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unfollowPodcast: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                showId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getPodcastQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastEpisode"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    putPodcastQueue: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueueInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastEpisode"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    putListeningProgress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                episodeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListeningProgressInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListeningProgress"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    continueListening: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastEpisode"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

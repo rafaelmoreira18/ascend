@@ -1,0 +1,26 @@
+/*
+ * While the mini player is docked, everything that sits above the tab bar moves up by its height: the
+ * shell reads --dock-h for the bottom padding of the screen, toasts for theirs.
+ */
+:root[data-player] {
+  --dock-h: 68px;
+}
+
+:root[data-shell][data-player] {
+  --toast-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 84px + var(--dock-h));
+}
+
+@media (min-width: 900px) {
+  :root[data-shell][data-player] {
+    --toast-bottom: calc(32px + var(--dock-h));
+  }
+}
+
+@keyframes learn-bars {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
