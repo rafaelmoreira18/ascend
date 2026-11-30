@@ -16,7 +16,8 @@ interface Props {
 }
 
 /**
- * Quick log, reachable from every tab: check what is still open today, or jump to where a task is added.
+ * Quick log, reachable from every tab: check what is still open today, start the morning session, or
+ * jump to where a task is added.
  */
 export default function QuickLogSheet({ open, onClose, me }: Props) {
   const { t } = useTranslation();
@@ -73,6 +74,14 @@ export default function QuickLogSheet({ open, onClose, me }: Props) {
       </section>
 
       <ul className="mt-5 flex flex-col gap-2">
+        {!today.data?.morning.completed ? (
+          <Action
+            icon="sunrise"
+            title={t('common:quickLog.startMorning')}
+            hint={t('common:quickLog.startMorningHint')}
+            onClick={() => go('/morning')}
+          />
+        ) : null}
         <Action
           icon="flag"
           title={t('common:quickLog.addTask')}
