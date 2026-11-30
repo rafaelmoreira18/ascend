@@ -2829,6 +2829,772 @@
         "tags": ["today"]
       }
     },
+    "/api/v1/morning-sessions/{day}": {
+      "get": {
+        "description": "A day without a session answers with an empty one, not with 404.",
+        "operationId": "getMorningSession",
+        "parameters": [
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MorningSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The morning session of a day",
+        "tags": ["morning"]
+      },
+      "put": {
+        "description": "Fields that are not sent keep their value. `completed: true` awards the session XP and marks the `morning` habit done for that day; repeating it changes nothing.",
+        "operationId": "putMorningSession",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MorningSessionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MorningSessionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Save the morning session of a day, and finish it",
+        "tags": ["morning"]
+      }
+    },
+    "/api/v1/files/upload-slots": {
+      "post": {
+        "description": "Images only (JPEG, PNG, WebP), up to 5 MB. The file goes straight to the store with the returned request; then `confirm` it. A slot that is not confirmed within an hour is discarded.",
+        "operationId": "createUploadSlot",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadSlotInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSlot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Reserve an upload and get the URL to send the image to",
+        "tags": ["vision"]
+      }
+    },
+    "/api/v1/files/{id}/confirm": {
+      "post": {
+        "description": "Verifies that the object exists, that it has the promised size and that its first bytes are an image of the declared type; reads its dimensions. Repeating it is harmless.",
+        "operationId": "confirmUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Check what was uploaded and make the file usable",
+        "tags": ["vision"]
+      }
+    },
+    "/api/v1/vision-items": {
+      "get": {
+        "operationId": "listVisionItems",
+        "parameters": [
+          {
+            "name": "goalId",
+            "required": false,
+            "in": "query",
+            "description": "Only the images linked to this goal",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisionItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "The vision board, in its order",
+        "tags": ["vision"]
+      },
+      "post": {
+        "operationId": "createVisionItem",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisionItemInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisionItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Put a confirmed image on the board, at the end",
+        "tags": ["vision"]
+      }
+    },
+    "/api/v1/vision-items/order": {
+      "put": {
+        "operationId": "reorderVisionItems",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisionOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisionItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Set the order of the whole board",
+        "tags": ["vision"]
+      }
+    },
+    "/api/v1/vision-items/{id}": {
+      "patch": {
+        "operationId": "updateVisionItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisionItemPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisionItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Change the caption or the goal of an image",
+        "tags": ["vision"]
+      },
+      "delete": {
+        "operationId": "deleteVisionItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "description": "Must be `ascend`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["ascend"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the mutation run once per user and key; a replay returns the stored answer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ascend_sid": []
+          }
+        ],
+        "summary": "Remove an image from the board and from the store",
+        "tags": ["vision"]
+      }
+    },
     "/api/v1/insights/overview": {
       "get": {
         "operationId": "getInsightsOverview",
@@ -4854,6 +5620,311 @@
           }
         },
         "required": ["day", "progress", "habits", "tasks", "morning", "summary"]
+      },
+      "MorningSession": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "gratitudes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationSeconds": {
+            "type": "number",
+            "example": 540
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this session",
+            "example": 20
+          }
+        },
+        "required": ["day", "gratitudes", "outcomes", "durationSeconds", "completedAt", "xpAwarded"]
+      },
+      "MorningSessionInput": {
+        "type": "object",
+        "properties": {
+          "gratitudes": {
+            "maxItems": 3,
+            "description": "What the user is grateful for today. Replaces the list; blank lines are dropped",
+            "example": ["A quiet morning", "My health", "Work that challenges me"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcomes": {
+            "maxItems": 3,
+            "description": "The three outcomes that would make today a good day. Replaces the list",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationSeconds": {
+            "type": "number",
+            "description": "Time spent in the session so far",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "true finishes the session: it awards the XP and marks the morning habit, once. A finished session stays finished whatever is sent later"
+          }
+        }
+      },
+      "MorningSessionResult": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "gratitudes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationSeconds": {
+            "type": "number",
+            "example": 540
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "xpAwarded": {
+            "type": "number",
+            "description": "XP in the ledger for this session",
+            "example": 20
+          },
+          "progress": {
+            "description": "XP and level of the user after the write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "gratitudes",
+          "outcomes",
+          "durationSeconds",
+          "completedAt",
+          "xpAwarded",
+          "progress"
+        ]
+      },
+      "ImageType": {
+        "type": "string",
+        "enum": ["image/jpeg", "image/png", "image/webp"],
+        "description": "Images only"
+      },
+      "UploadSlotInput": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "description": "Images only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImageType"
+              }
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact size of the file that will be uploaded; the slot accepts no other size",
+            "minimum": 1,
+            "maximum": 5242880,
+            "example": 184320
+          }
+        },
+        "required": ["contentType", "sizeBytes"]
+      },
+      "SignedUpload": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Where to send the file. Absolute (the bucket) or relative to the API origin"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["PUT"]
+          },
+          "headers": {
+            "type": "object",
+            "description": "Headers the upload must carry exactly as given",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "Content-Type": "image/jpeg"
+            }
+          }
+        },
+        "required": ["url", "method", "headers"]
+      },
+      "UploadSlot": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Confirm with it once the upload is done"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/SignedUpload"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The upload URL stops working at this instant"
+          }
+        },
+        "required": ["fileId", "upload", "expiresAt"]
+      },
+      "ImageFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "description": "Short-lived URL of the image; ask again instead of storing it"
+          },
+          "contentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImageType"
+              }
+            ]
+          },
+          "width": {
+            "type": "number",
+            "example": 1280
+          },
+          "height": {
+            "type": "number",
+            "example": 960
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 184320
+          }
+        },
+        "required": ["id", "url", "contentType", "width", "height", "sizeBytes"]
+      },
+      "VisionItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "caption": {
+            "type": "string",
+            "description": "Empty when the image has no caption"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "position": {
+            "type": "number",
+            "description": "Order on the board, starting at 0"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageFile"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "caption", "goalId", "position", "image", "createdAt"]
+      },
+      "VisionItemInput": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A confirmed file of the user that is not on the board yet"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Crossing the finish line"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The goal this image stands for"
+          }
+        },
+        "required": ["fileId"]
+      },
+      "VisionOrderInput": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Every item of the board, in the order it should have",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["ids"]
+      },
+      "VisionItemPatch": {
+        "type": "object",
+        "properties": {
+          "caption": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "`null` unlinks the goal"
+          }
+        }
       },
       "InsightsCompletion": {
         "type": "object",

@@ -482,6 +482,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/morning-sessions/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The morning session of a day
+         * @description A day without a session answers with an empty one, not with 404.
+         */
+        get: operations["getMorningSession"];
+        /**
+         * Save the morning session of a day, and finish it
+         * @description Fields that are not sent keep their value. `completed: true` awards the session XP and marks the `morning` habit done for that day; repeating it changes nothing.
+         */
+        put: operations["putMorningSession"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/upload-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reserve an upload and get the URL to send the image to
+         * @description Images only (JPEG, PNG, WebP), up to 5 MB. The file goes straight to the store with the returned request; then `confirm` it. A slot that is not confirmed within an hour is discarded.
+         */
+        post: operations["createUploadSlot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check what was uploaded and make the file usable
+         * @description Verifies that the object exists, that it has the promised size and that its first bytes are an image of the declared type; reads its dimensions. Repeating it is harmless.
+         */
+        post: operations["confirmUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vision-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The vision board, in its order */
+        get: operations["listVisionItems"];
+        put?: never;
+        /** Put a confirmed image on the board, at the end */
+        post: operations["createVisionItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vision-items/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the order of the whole board */
+        put: operations["reorderVisionItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vision-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an image from the board and from the store */
+        delete: operations["deleteVisionItem"];
+        options?: never;
+        head?: never;
+        /** Change the caption or the goal of an image */
+        patch: operations["updateVisionItem"];
+        trace?: never;
+    };
     "/api/v1/insights/overview": {
         parameters: {
             query?: never;
@@ -1369,6 +1486,155 @@ export interface components {
             tasks: components["schemas"]["TodayTask"][];
             morning: components["schemas"]["TodayMorning"];
             summary: components["schemas"]["TodaySummary"];
+        };
+        MorningSession: {
+            /**
+             * Format: date
+             * @example 2026-11-30
+             */
+            day: string;
+            gratitudes: string[];
+            outcomes: string[];
+            /** @example 540 */
+            durationSeconds: number;
+            /** Format: date-time */
+            completedAt: string | null;
+            /**
+             * @description XP in the ledger for this session
+             * @example 20
+             */
+            xpAwarded: number;
+        };
+        MorningSessionInput: {
+            /**
+             * @description What the user is grateful for today. Replaces the list; blank lines are dropped
+             * @example [
+             *       "A quiet morning",
+             *       "My health",
+             *       "Work that challenges me"
+             *     ]
+             */
+            gratitudes?: string[];
+            /** @description The three outcomes that would make today a good day. Replaces the list */
+            outcomes?: string[];
+            /** @description Time spent in the session so far */
+            durationSeconds?: number;
+            /** @description true finishes the session: it awards the XP and marks the morning habit, once. A finished session stays finished whatever is sent later */
+            completed?: boolean;
+        };
+        MorningSessionResult: {
+            /**
+             * Format: date
+             * @example 2026-11-30
+             */
+            day: string;
+            gratitudes: string[];
+            outcomes: string[];
+            /** @example 540 */
+            durationSeconds: number;
+            /** Format: date-time */
+            completedAt: string | null;
+            /**
+             * @description XP in the ledger for this session
+             * @example 20
+             */
+            xpAwarded: number;
+            /** @description XP and level of the user after the write */
+            progress: components["schemas"]["Progress"];
+        };
+        /**
+         * @description Images only
+         * @enum {string}
+         */
+        ImageType: "image/jpeg" | "image/png" | "image/webp";
+        UploadSlotInput: {
+            /** @description Images only */
+            contentType: components["schemas"]["ImageType"];
+            /**
+             * @description Exact size of the file that will be uploaded; the slot accepts no other size
+             * @example 184320
+             */
+            sizeBytes: number;
+        };
+        SignedUpload: {
+            /** @description Where to send the file. Absolute (the bucket) or relative to the API origin */
+            url: string;
+            /** @enum {string} */
+            method: "PUT";
+            /**
+             * @description Headers the upload must carry exactly as given
+             * @example {
+             *       "Content-Type": "image/jpeg"
+             *     }
+             */
+            headers: {
+                [key: string]: string;
+            };
+        };
+        UploadSlot: {
+            /**
+             * Format: uuid
+             * @description Confirm with it once the upload is done
+             */
+            fileId: string;
+            upload: components["schemas"]["SignedUpload"];
+            /**
+             * Format: date-time
+             * @description The upload URL stops working at this instant
+             */
+            expiresAt: string;
+        };
+        ImageFile: {
+            /** Format: uuid */
+            id: string;
+            /** @description Short-lived URL of the image; ask again instead of storing it */
+            url: string;
+            contentType: components["schemas"]["ImageType"];
+            /** @example 1280 */
+            width: number;
+            /** @example 960 */
+            height: number;
+            /** @example 184320 */
+            sizeBytes: number;
+        };
+        VisionItem: {
+            /** Format: uuid */
+            id: string;
+            /** @description Empty when the image has no caption */
+            caption: string;
+            /** Format: uuid */
+            goalId: string | null;
+            /** @description Order on the board, starting at 0 */
+            position: number;
+            image: components["schemas"]["ImageFile"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VisionItemInput: {
+            /**
+             * Format: uuid
+             * @description A confirmed file of the user that is not on the board yet
+             */
+            fileId: string;
+            /** @example Crossing the finish line */
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description The goal this image stands for
+             */
+            goalId?: string | null;
+        };
+        VisionOrderInput: {
+            /** @description Every item of the board, in the order it should have */
+            ids: string[];
+        };
+        VisionItemPatch: {
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description `null` unlinks the goal
+             */
+            goalId?: string | null;
         };
         InsightsCompletion: {
             /** @description done / scheduled over the period, 0..1 */
@@ -3567,6 +3833,513 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMorningSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MorningSession"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    putMorningSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                day: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MorningSessionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MorningSessionResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createUploadSlot: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadSlotInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSlot"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    confirmUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageFile"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listVisionItems: {
+        parameters: {
+            query?: {
+                /** @description Only the images linked to this goal */
+                goalId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisionItem"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createVisionItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisionItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisionItem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reorderVisionItems: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisionOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisionItem"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteVisionItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateVisionItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `ascend` */
+                "X-Requested-With": "ascend";
+                /** @description Makes the mutation run once per user and key; a replay returns the stored answer */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisionItemPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisionItem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
