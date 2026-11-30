@@ -1,0 +1,22 @@
+{
+  "$comment": "Budgets of the Lighthouse run (e2e/lighthouse.spec.ts): mobile emulation, simulated slow 4G and a 4x slower CPU, against the production build behind the local edge. Scores are 0 to 1; times are milliseconds; sizes are bytes over the wire. The landing page is a cold first visit; `today` is a signed-in visitor coming back, with the service worker installed (so nothing travels). The landing page measures about 2.7 s of LCP under this throttling: the budget guards against regressions from there, the target is 2.5 s. `transfer.script` is every script the page fetches, including the chunks loaded after the first paint (animation engine, service worker registration); the entry alone is held to 200 KB by `npm run size`.",
+  "pages": [
+    { "name": "landing", "path": "/", "signedIn": false },
+    { "name": "today", "path": "/today", "signedIn": true }
+  ],
+  "categories": {
+    "performance": 0.9,
+    "accessibility": 0.9,
+    "best-practices": 0.95
+  },
+  "metrics": {
+    "first-contentful-paint": 2000,
+    "largest-contentful-paint": 3000,
+    "total-blocking-time": 300,
+    "cumulative-layout-shift": 0.1
+  },
+  "transfer": {
+    "script": 235520,
+    "total": 512000
+  }
+}
