@@ -1,0 +1,97 @@
+/*
+ * Design tokens. This is the only file in the app that may contain literal colors (a test enforces it).
+ * Every value is `light-dark(<light>, <dark>)`, so one declaration serves both themes and the theme is just
+ * the `color-scheme` of the root: dark by default, `light`, or `system` (follows the device).
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: light-dark(#f6f7fb, #070a12);
+  --bg-raised: light-dark(#ffffff, #0d1220);
+  --glass: light-dark(rgba(10, 16, 32, 0.035), rgba(255, 255, 255, 0.045));
+  --glass-border: light-dark(rgba(10, 16, 32, 0.09), rgba(255, 255, 255, 0.09));
+  --text: light-dark(#0b1020, #eef2ff);
+  /* Three steps of text, all AA (4.5:1) at 12 px on every surface of their theme: page, glass, hover. */
+  --text-dim: light-dark(#434d64, #a6afc3);
+  --text-faint: light-dark(#5c657a, #8791a8);
+  --accent: light-dark(#0d9488, #5eead4);
+  --accent-2: light-dark(#7c3aed, #8b5cf6);
+  --accent-3: light-dark(#0284c7, #38bdf8);
+  --xp: light-dark(#d97706, #fbbf24);
+  --danger: light-dark(#e11d48, #fb7185);
+  --success: light-dark(#059669, #34d399);
+
+  /*
+   * The signal colours as text. On a dark surface the colour itself reads; on a light one it only passes
+   * as a graphic (3:1), so small text takes a deeper shade of the same hue (4.5:1 even on its own tint).
+   * `text-accent`, `text-xp`, `text-danger` and `text-success` resolve to these (theme.css); fills,
+   * borders and the aurora keep the colour.
+   */
+  --accent-text: light-dark(#07635b, #5eead4);
+  --xp-text: light-dark(#874700, #fbbf24);
+  --danger-text: light-dark(#ad0e36, #fb7185);
+  --success-text: light-dark(#04694a, #34d399);
+
+  /* Derived surfaces. Sheets and bars sit over content, so their glass is denser than a card's. */
+  --glass-hover: light-dark(rgba(10, 16, 32, 0.06), rgba(255, 255, 255, 0.075));
+  --glass-dense: light-dark(rgba(255, 255, 255, 0.82), rgba(11, 15, 27, 0.78));
+  --hairline: light-dark(rgba(10, 16, 32, 0.06), rgba(255, 255, 255, 0.06));
+  --scrim: light-dark(rgba(10, 16, 32, 0.38), rgba(2, 4, 9, 0.66));
+  --on-accent: light-dark(#ffffff, #03141a);
+  --shadow: light-dark(rgba(20, 30, 60, 0.14), rgba(0, 0, 0, 0.5));
+  --aurora-wash: light-dark(0.2, 0.34);
+
+  --aurora: linear-gradient(135deg, var(--accent), var(--accent-3) 45%, var(--accent-2));
+
+  /* Life-area hues. Areas store the name; the UI reads `--area-<name>`. */
+  --area-teal: light-dark(#0d9488, #5eead4);
+  --area-sky: light-dark(#0284c7, #38bdf8);
+  --area-violet: light-dark(#7c3aed, #a78bfa);
+  --area-amber: light-dark(#d97706, #fbbf24);
+  --area-rose: light-dark(#e11d48, #fb7185);
+  --area-lime: light-dark(#65a30d, #a3e635);
+  --area-orange: light-dark(#ea580c, #fb923c);
+  --area-cyan: light-dark(#0891b2, #22d3ee);
+  --area-fuchsia: light-dark(#c026d3, #e879f9);
+  --area-emerald: light-dark(#059669, #34d399);
+  --area-indigo: light-dark(#4f46e5, #818cf8);
+
+  /* Shape, rhythm and time. */
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --gutter: 16px;
+  --blur: 18px;
+  --tap: 180ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --slide: 320ms;
+
+  --tabbar-h: 64px;
+  /*
+   * Toasts sit just above whatever is docked at the bottom; the shell raises this above its tab bar and
+   * the primary action a screen may float over it ("New habit").
+   */
+  --toast-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  --rail-w: 88px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+:root[data-shell] {
+  --toast-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 84px);
+}
+
+@media (min-width: 900px) {
+  :root[data-shell] {
+    --toast-bottom: 32px;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='system'] {
+  color-scheme: light dark;
+}

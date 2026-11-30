@@ -16,6 +16,7 @@
     "db:down": "docker compose down",
     "migrate": "npm run migrate -w @ascend/api",
     "api": "npm run dev -w @ascend/api",
+    "web": "npm run dev -w @ascend/web",
     "api:sync": "npm run sync -w @ascend/contracts",
     "check": "npm run typecheck --workspaces --if-present && npm run lint --workspaces --if-present && npm run test --workspaces --if-present",
     "e2e:api": "npm run e2e -w @ascend/api",
