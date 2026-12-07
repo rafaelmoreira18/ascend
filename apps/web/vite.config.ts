@@ -12,7 +12,12 @@ const api = { '/api': { target: 'http://localhost:3200', changeOrigin: false } }
 // They mirror `--bg` (dark) because the splash and the installed title bar are painted before any CSS loads.
 const BRAND_BG = '#070a12';
 
+// The path the app is served under: `/` behind CloudFront, `/ascend/` for the hosted demo on GitHub Pages.
+// Everything that names an address of the app itself (manifest, offline fallback, router) derives from it.
+const base = `/${(process.env.ASCEND_BASE ?? '').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -21,13 +26,13 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        id: '/',
+        id: base,
         name: 'Ascend',
         short_name: 'Ascend',
         description: 'Goals, habits, a life wheel and a morning ritual: run your life on purpose.',
         lang: 'en',
-        start_url: '/today',
-        scope: '/',
+        start_url: `${base}today`,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: BRAND_BG,
@@ -40,13 +45,13 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Today', url: '/today' },
-          { name: 'Habits', url: '/habits' },
+          { name: 'Today', url: `${base}today` },
+          { name: 'Habits', url: `${base}habits` },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         // The very first worker takes the page that installed it, so the first visit already reads through

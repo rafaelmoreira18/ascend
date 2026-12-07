@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect, type RouteObject } from 'react-router';
 import { loadMe } from '@/api/session';
 import { onboardingRedirect } from '@/features/goals';
+import { routerBasename } from './basename';
 import { features } from './features';
 import { RootLayout } from './RootLayout';
 import { NotFound, RouteError } from './RouteError';
@@ -24,21 +25,24 @@ const standaloneRoutes: RouteObject[] = features.flatMap((feature) => feature.st
  * which must not happen before the app has finished setting itself up.
  */
 export const createRouter = () =>
-  createBrowserRouter([
-    {
-      Component: RootLayout,
-      ErrorBoundary: RouteError,
-      HydrateFallback: Splash,
-      children: [
-        ...standaloneRoutes,
-        {
-          id: 'shell',
-          loader: requireSession,
-          lazy: async () => ({ Component: (await import('./Shell')).Shell }),
-          // Errors of a screen are caught inside the shell, so the tabs stay and the way out is one tap.
-          children: [{ ErrorBoundary: RouteError, children: shellRoutes }],
-        },
-        { path: '*', Component: NotFound },
-      ],
-    },
-  ]);
+  createBrowserRouter(
+    [
+      {
+        Component: RootLayout,
+        ErrorBoundary: RouteError,
+        HydrateFallback: Splash,
+        children: [
+          ...standaloneRoutes,
+          {
+            id: 'shell',
+            loader: requireSession,
+            lazy: async () => ({ Component: (await import('./Shell')).Shell }),
+            // Errors of a screen are caught inside the shell, so the tabs stay and the way out is one tap.
+            children: [{ ErrorBoundary: RouteError, children: shellRoutes }],
+          },
+          { path: '*', Component: NotFound },
+        ],
+      },
+    ],
+    { basename: routerBasename(import.meta.env.BASE_URL) },
+  );

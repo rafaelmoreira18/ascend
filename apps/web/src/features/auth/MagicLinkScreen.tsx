@@ -21,7 +21,8 @@ export function MagicLinkScreen() {
 
   useEffect(() => {
     if (!token) return;
-    window.history.replaceState(window.history.state, '', location.pathname);
+    // The browser's own path: the router's one leaves out the base the app may be served under.
+    window.history.replaceState(window.history.state, '', window.location.pathname);
     let cancelled = false;
     consumeMagicLink(token).then(
       () => {
@@ -34,7 +35,7 @@ export function MagicLinkScreen() {
     return () => {
       cancelled = true;
     };
-  }, [token, navigate, location.pathname]);
+  }, [token, navigate]);
 
   const requestNew = (
     <Link
