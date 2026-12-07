@@ -6,6 +6,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Holds no secret: it only switches the in-memory API on for `vite --mode mock`.
+!apps/web/.env.mock
 *.log
 .DS_Store
 .heavy-lock/
