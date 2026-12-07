@@ -3,8 +3,10 @@
 A mobile-first PWA for running your life on purpose: rate where you stand, set goals with a result and a
 purpose, act on them every day with habits, and see what the days add up to.
 
-**[Try the demo][demo]** (placeholder link, the app is not deployed yet): one tap creates a private guest
-account seeded with 90 days of data, erased after 24 hours. No sign-up.
+**[Try the live demo][demo]**: one tap creates a private guest account seeded with 90 days of data. No
+sign-up. The hosted demo is the production build of the web app talking to its in-memory API, so it runs
+entirely in your browser and keeps its data there; the NestJS API and the AWS stack are not deployed yet
+([why](#deployment-and-cost)).
 
 <p align="center">
   <img src="apps/web/docs/screenshots/today.png" width="19%" alt="Today: the day ring, level, XP and streak" />
@@ -19,7 +21,7 @@ account seeded with 90 days of data, erased after 24 hours. No sign-up.
 | **Product** | Habits (five kinds), goals and tasks, Life Wheel assessments, a guided morning session, a vision board, podcasts, XP and levels. English and Brazilian Portuguese, dark and light, installable, usable offline. |
 | **Stack** | TypeScript end to end. React 19 PWA, NestJS 11, PostgreSQL 17 with Row Level Security, AWS CDK (CloudFront, S3, API Gateway, ECS Fargate, RDS, SES). |
 | **What to look at** | [Isolation enforced by the database and proven by test](#security), [an offline write path that is applied exactly once](#one-request-end-to-end-a-habit-check-in), [eleven recorded decisions](#decisions), [958 automated tests](#quality). |
-| **Status** | The five tabs and the flows around them work end to end against the [scope](docs/01-scope.md). The infrastructure is synthesized and unit-tested, not yet deployed; what is missing is listed under [known gaps](#known-gaps). |
+| **Status** | The five tabs and the flows around them work end to end against the [scope](docs/01-scope.md). The web app is [live on GitHub Pages][demo] with its in-memory API; the infrastructure is synthesized and unit-tested, not yet deployed. What is missing is listed under [known gaps](#known-gaps). |
 
 ## Contents
 
@@ -444,7 +446,13 @@ npm run dev:mock -w @ascend/web
 
 ## Deployment and cost
 
-One CloudFormation stack per stage (`Ascend-dev`, `Ascend-prod`), defined in [infra](infra) and deployed by
+**The hosted demo** is built and published by [`.github/workflows/demo.yml`](.github/workflows/demo.yml) on
+every change to the web app: `vite build --mode mock` with `ASCEND_BASE=/ascend/`, served by GitHub Pages.
+The base path reaches everything that names an address of the app (router basename, manifest scope and
+start URL, the service worker's offline fallback), so the same code runs at `/` behind CloudFront. It costs
+nothing and cannot go stale, which is why it is the public link while the stack below is not deployed.
+
+**The full stack** is one CloudFormation stack per stage (`Ascend-dev`, `Ascend-prod`), defined in [infra](infra) and deployed by
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) through GitHub OIDC, with no stored AWS
 keys: deploy the stack, run the migrations as a one-off task, publish the web and invalidate CloudFront.
 The first deploy by hand, the optional settings (own domain, SES identity, alarm e-mail) and the tear-down
@@ -470,8 +478,8 @@ security group that admits only the VPC link.
 
 Stated here so a reviewer does not have to find them:
 
-- **Not deployed yet.** The stack synthesizes and its 148 tests pass, but it has never run in an AWS
-  account. [infra/README.md](infra/README.md#things-to-verify-on-the-first-real-deploy) lists what to
+- **The full stack is not deployed yet.** The [live demo][demo] is the web app against its in-memory API;
+  the stack synthesizes and its 148 tests pass, but it has never run in an AWS account. [infra/README.md](infra/README.md#things-to-verify-on-the-first-real-deploy) lists what to
   verify on the first deploy, starting with the number of proxy hops trusted for the client address.
 - **Three known defects**, each kept as an expected-failure test with its explanation: the XP of a wheel
   assessment reaches an already open Today only after a reload
@@ -502,5 +510,5 @@ GitHub: [rafaelmoreira18](https://github.com/rafaelmoreira18).
 
 Released under the [MIT licence](LICENSE).
 
-<!-- The one place to set the live URL once the app is deployed (the SiteUrl output of the stack). -->
-[demo]: https://ascend.example.com
+<!-- The one place to set the live URL: the GitHub Pages demo until the stack is deployed (its SiteUrl output). -->
+[demo]: https://rafaelmoreira18.github.io/ascend/
