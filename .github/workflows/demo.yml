@@ -1,0 +1,59 @@
+name: Demo
+
+# The hosted demo: the production build of the web app against its in-memory API (`--mode mock`), served
+# by GitHub Pages under /ascend/. No server, database or AWS account is involved, so it costs nothing and
+# never goes stale while the full stack is not deployed. Each visitor's data lives in their own browser.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - packages/**
+      - package-lock.json
+      - .github/workflows/demo.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the demo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:mock -w @ascend/web
+        env:
+          ASCEND_BASE: /ascend/
+      # Pages has no rewrites: an address it does not know (a reload on /ascend/today) gets 404.html,
+      # so that file is the app itself and the router takes it from there.
+      - run: cp apps/web/dist-mock/index.html apps/web/dist-mock/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist-mock
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
