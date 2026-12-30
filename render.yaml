@@ -1,0 +1,62 @@
+# A free-tier deployment of the full stack on Render, with PostgreSQL on Neon. It is the low-cost
+# alternative to the AWS stack in `infra/` (which stays the reference architecture): the same API image,
+# the same two database roles, no object storage and no e-mail.
+#
+#   browser -> ascend-web (static, CDN) -- /api/* --> ascend-api (Docker) --> Neon (as ascend_app)
+#
+# The web app calls `/api/v1` on its own origin and the session cookie is `SameSite=Lax`, so the static
+# site proxies `/api/*` to the API instead of the browser talking to a second origin.
+#
+# What the free plan changes:
+# - The API sleeps after 15 minutes without traffic; the next request waits for it to start.
+# - Its disk is ephemeral: vision board pictures live until the next restart. Guests expire in a day anyway.
+# - Sign-in by e-mail is not wired (`MAIL_DRIVER=log` writes the link to the log); the demo account works.
+
+services:
+  - type: web
+    name: ascend-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      # The image listens on API_PORT (3200); this tells Render where to send traffic.
+      - key: PORT
+        value: 3200
+      # Connection string of the runtime role (`ascend_app`), never the owner. Asked for once, when the
+      # Blueprint is created. Migrations run from a workstation as `ascend_owner`: `npm run migrate`.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_POOL_SIZE
+        value: 5
+      - key: WEB_ORIGIN
+        value: https://ascend-web.onrender.com
+      - key: MAIL_DRIVER
+        value: log
+      - key: STORAGE_DRIVER
+        value: local
+      # The image runs as an unprivileged user: /tmp is the folder it can write to.
+      - key: STORAGE_LOCAL_DIR
+        value: /tmp/ascend-uploads
+      - key: STORAGE_SIGNING_SECRET
+        generateValue: true
+
+  - type: web
+    name: ascend-web
+    runtime: static
+    buildCommand: npm ci && npm run build -w @ascend/web
+    staticPublishPath: ./apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+    routes:
+      # Rules apply top down, and only to paths that are not a published file.
+      - type: rewrite
+        source: /api/*
+        destination: https://ascend-api.onrender.com/api/*
+      # Single-page app: every other address is the app, and its router takes it from there.
+      - type: rewrite
+        source: /*
+        destination: /index.html
