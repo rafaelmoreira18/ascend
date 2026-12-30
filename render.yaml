@@ -32,7 +32,7 @@ services:
       - key: DATABASE_POOL_SIZE
         value: 5
       - key: WEB_ORIGIN
-        value: https://ascend-web.onrender.com
+        value: https://ascend-web-3pdy.onrender.com
       - key: MAIL_DRIVER
         value: log
       - key: STORAGE_DRIVER
@@ -55,7 +55,7 @@ services:
       # Rules apply top down, and only to paths that are not a published file.
       - type: rewrite
         source: /api/*
-        destination: https://ascend-api.onrender.com/api/*
+        destination: https://ascend-api-czaf.onrender.com/api/*
       # Single-page app: every other address is the app, and its router takes it from there.
       - type: rewrite
         source: /*
