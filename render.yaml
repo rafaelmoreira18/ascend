@@ -1,15 +1,18 @@
 # A free-tier deployment of the full stack on Render, with PostgreSQL on Neon. It is the low-cost
 # alternative to the AWS stack in `infra/` (which stays the reference architecture): the same API image,
-# the same two database roles, no object storage and no e-mail.
+# the same two database roles, with Neon Object Storage in place of S3 and no e-mail yet.
 #
 #   browser -> ascend-web (static, CDN) -- /api/* --> ascend-api (Docker) --> Neon (as ascend_app)
+#   browser -- presigned URLs ------------------------------------------------> Neon Object Storage
+#
+# The database, the bucket and the API are all in us-east-1 (Render's "virginia"): every request of a
+# screen makes several round trips to the database, and an ocean between them shows.
 #
 # The web app calls `/api/v1` on its own origin and the session cookie is `SameSite=Lax`, so the static
 # site proxies `/api/*` to the API instead of the browser talking to a second origin.
 #
 # What the free plan changes:
 # - The API sleeps after 15 minutes without traffic; the next request waits for it to start.
-# - Its disk is ephemeral: vision board pictures live until the next restart. Guests expire in a day anyway.
 # - Sign-in by e-mail is not wired (`MAIL_DRIVER=log` writes the link to the log); the demo account works.
 
 services:
@@ -33,15 +36,23 @@ services:
         value: 5
       - key: WEB_ORIGIN
         value: https://ascend-web-3pdy.onrender.com
+      # Until the relay is set up, the sign-in link is written to the log instead of being sent.
       - key: MAIL_DRIVER
         value: log
       - key: STORAGE_DRIVER
-        value: local
-      # The image runs as an unprivileged user: /tmp is the folder it can write to.
-      - key: STORAGE_LOCAL_DIR
-        value: /tmp/ascend-uploads
-      - key: STORAGE_SIGNING_SECRET
-        generateValue: true
+        value: s3
+      - key: STORAGE_BUCKET
+        value: uploads
+      - key: AWS_REGION
+        value: us-east-1
+      # The bucket's branch endpoint and a credential with storage:read and storage:write on that branch
+      # (`neon credentials create`): set in the dashboard.
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
 
   - type: web
     name: ascend-web

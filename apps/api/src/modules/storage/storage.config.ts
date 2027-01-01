@@ -10,13 +10,18 @@ export interface StorageConfig {
   signingSecret: string;
   bucket: string | null;
   region: string | null;
+  /**
+   * An S3-compatible store other than AWS (Neon Object Storage, MinIO). The SDK reads the address itself
+   * from `AWS_ENDPOINT_URL_S3`; such stores want path-style addressing, so the bucket goes in the path.
+   */
+  endpoint: string | null;
 }
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '../../../../..');
 
 /**
  * The storage settings of `.env.example`: `STORAGE_DRIVER`, `STORAGE_LOCAL_DIR`, `STORAGE_BUCKET`,
- * `STORAGE_SIGNING_SECRET`. A relative local folder is resolved from the repository root, so the API,
+ * `STORAGE_SIGNING_SECRET`, and `AWS_ENDPOINT_URL_S3` for a store other than AWS. A relative local folder is resolved from the repository root, so the API,
  * the tests and a script all mean the same place whatever their working directory is.
  */
 export function loadStorageConfig(env: NodeJS.ProcessEnv = process.env): StorageConfig {
@@ -36,5 +41,6 @@ export function loadStorageConfig(env: NodeJS.ProcessEnv = process.env): Storage
     signingSecret,
     bucket,
     region: env.AWS_REGION || env.AWS_DEFAULT_REGION || null,
+    endpoint: env.AWS_ENDPOINT_URL_S3 || env.AWS_ENDPOINT_URL || null,
   };
 }

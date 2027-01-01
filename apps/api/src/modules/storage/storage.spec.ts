@@ -170,6 +170,17 @@ describe('loadStorageConfig', () => {
       driver: 's3',
       bucket: 'b',
       region: 'sa-east-1',
+      endpoint: null,
     });
+  });
+
+  it('keeps the address of an S3-compatible store', () => {
+    const config = loadStorageConfig({
+      STORAGE_DRIVER: 's3',
+      STORAGE_BUCKET: 'uploads',
+      AWS_REGION: 'us-east-1',
+      AWS_ENDPOINT_URL_S3: 'https://storage.example.test',
+    });
+    expect(config.endpoint).toBe('https://storage.example.test');
   });
 });

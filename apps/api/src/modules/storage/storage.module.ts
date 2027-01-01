@@ -21,10 +21,11 @@ interface Built {
 function build(app: AppConfig): Built {
   const config = loadStorageConfig();
   if (config.driver === 's3') {
-    return {
-      storage: new S3Storage(config.bucket ?? '', config.region ? { region: config.region } : {}),
-      temporary: false,
+    const client = {
+      ...(config.region ? { region: config.region } : {}),
+      ...(config.endpoint ? { endpoint: config.endpoint, forcePathStyle: true } : {}),
     };
+    return { storage: new S3Storage(config.bucket ?? '', client), temporary: false };
   }
   // A test run writes hundreds of demo images: it gets its own folder, removed when the app closes.
   if (app.env === 'test') {
